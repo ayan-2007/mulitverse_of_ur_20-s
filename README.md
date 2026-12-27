@@ -1,62 +1,52 @@
-# Multiverse of Your 20s — Pakistan Edition (3D Interactive Simulator)
+# Safar
 
-An interactive **3D future-life simulator** built with **React Three Fiber, Three.js, custom GLSL shaders, procedural PBR textures, stylized persona voice-blips, and procedural Web Audio spatial soundscapes**.
+*Safar* (سفر) is Urdu for journey. One Pakistani art truck, one life, one long day's drive.
 
-Drop into a micro-detailed floating 3D Pakistani student bedroom at **Age 18 (2026)**, pick one of **5 sculpted 3D Decision Artifacts** orbiting a glowing quantum vortex, and watch your entire room, weather, bank balance, sanity, and destiny morph year by year until **Age 28 (2036)**.
+You start before dawn at sixteen with a bare truck. The road forks seven times, and you steer. Each turning paints a panel and ties something new to the roof. Small lights along the road are small good things; drive through them and they light the truck. At every fork, another you takes the other road. At the top of the pass, at night, you can see all 127 of them in the valley, and you can sound your horn.
 
----
+The road runs through Pakistan: Punjab, Multan, Lahore, Karachi, Makran, Skardu, Hunza, Islamabad, Cholistan, Gojal and Khunjerab. Which of them you see depends on how you turn. Each has its own landmark, and its own people singing as you pass.
 
-## Highlights
+A drive takes about four and a half minutes. Headphones help.
 
-- **Micro-Detailed Morphing 3D Room:** Procedural walnut/oak/mahogany PBR wood grain, lime plaster walls, a `1024×1024` woven Pakistani Tekke Bokhara rug, Truck-Art & Lahore Synthwave wall posters, split AC unit, clickable UPS inverter, retro digital alarm clock, steaming GLSL chai cup, articulated brass desk lamp, and evolving laptop → curved dual-monitor battlestation.
-- **5 Sculpted 3D Decision Artifacts & Authentic Pakistani Paths:**
-  1. **MBBS / Doctor Grind** *(Sculpted Chrome Stethoscope)* — House job, ICU ECG vital-signs tower, USMLE/PLAB crucible.
-  2. **CS / Remote Tech & Freelancing** *(RGB Mechanical Keyboard + Emerald USD Prism)* — Dual ultrawide setup, tempered-glass RGB PC tower, rising USD crystals vs. AI disruption.
-  3. **Study Abroad Gamble** *(Pakistani Green Passport + Orbiting Jet)* — Room physically transforms into a snowy European studio with a cast-iron radiator, courier delivery backpack, commuter bike wheel, and glowing holographic Visa Countdown Clock.
-  4. **CSS / Bureaucracy Gamble** *(Brass Fountain Pen + Crimson Wax Seal)* — Ribbon-tied *Dawn* newspaper fortresses, brass globe, and potential metamorphosis into a Commissioner's office with a rippling Pakistani flag.
-  5. **Startup / Wildcard Creator** *(Chrome & Neon Retro Rocket)* — Espresso cart, podcast boom mic & ring light, founder whiteboard, and levitating holographic MRR bar chart.
-- **Interactive Desi Chaos Physics:**
-  - **Overclock Pak Ceiling Fan (Speed 99):** High-RPM motion blur disc, spraying electric sparks, jet-turbine roar, and 14 swirling 3D sticky notes orbiting the room.
-  - **WAPDA Load-Shedding Mode:** Breaker clunk, blinking red UPS LED, 50Hz inverter hum, and an interactive mouse-following **3D flashlight cone** to explore the blackout room.
-  - **Sip Chai:** Click the steaming clay cup anytime for ceramic foley, bounce animation, and a `+Sanity` boost.
-  - **Aunty / Phuppo Voice Roast:** Instant dynamic voice roasts tuned to your real-time PKR income, sanity, and age.
-- **Procedural Spatial Audio & Stylized Game Voice Blips:** Zero external MP3 bloat and zero robotic TTS — 100% Web Audio API soundscapes (lo-fi harmonic pads, Pak Fan whirr/turbine, monsoon rain/thunder, 50Hz UPS hum, 15 synthesized foley SFX) paired with *Celeste/Undertale*-style persona musical voice blips, live 12-bar audio equalizer, and typewriter Roman-Urdu subtitles.
-- **21 Plot-Twist Dilemmas & 16 Archetype Endings:** High-stakes choices at key ages leading to shareable **1200×1500 downloadable PNG 2036 Multiverse Dossier Cards** embedded with a live snapshot of your 3D room.
-- **Parallel Universe Split-Screen Mode:** Compare two live-morphing 3D rooms side-by-side (*"Abu's MBBS vs. My Remote CS"*) with a synchronized Age 18 → 28 timeline scrubber and real-time PKR / sanity / family-approval deltas.
+## Controls
 
----
+| | |
+|---|---|
+| Steer | drag, tap a side, or ← → / A D |
+| Horn | the horn button, or Space |
+| Pause | P or Esc |
+| Mute | M |
 
-## Keyboard Shortcuts
+## Run it
 
-| Key | Action |
-| :--- | :--- |
-| `Space` | Play / Pause Age 18 → 28 timeline |
-| `1` – `5` | Switch 3D Camera Presets (`Overview`, `Desk`, `Window`, `Portal`, `Ceiling`) |
-| `L` | Trigger / Restore WAPDA Load-Shedding (3D Flashlight Mode) |
-| `F` | Overclock Pak Ceiling Fan to Speed 99 |
-| `C` | Sip Steaming Chai (`+Sanity`) |
-| `P` | Toggle Parallel Universe Dual-Viewport Split-Screen |
-
----
-
-## Tech Stack
-
-- **3D & Shaders:** `three`, `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing` (ACES Filmic tone mapping + selective mipmap Bloom + Vignette), custom GLSL ES 1.00 shaders (`ChaiSteam`, `QuantumPortal`, `WindowSky`, `RainGlass`, `HologramBeam`, `EcgWaveform`)
-- **UI & State:** React 18, TypeScript, Vite 6, Tailwind CSS v4, Zustand v5, Lucide Icons
-- **Audio & Sound Design:** Pure Web Audio API procedural synthesis (ambience, 15 foley SFX, and musical persona voice-blip engine)
-
----
-
-## Run Locally
-
-```bash
+```sh
 npm install
-npm run dev
+npm run dev      # http://localhost:5173, also reachable from a phone on the same network
+npm test         # the road, the land under it, the songs
+npm run build    # type check, then dist/
 ```
 
-Build for production:
+`dist/` is a static site; put it on any host. After you know its address, change `og:image` in `index.html` to a full URL, because most apps ignore a relative one when they draw a link preview.
 
-```bash
-npm run build
-npm run preview
-```
+## How it is made
+
+TypeScript and three.js, nothing else. There are no models, photos, textures or sound files: the truck, its paint, the land, the sky and the music are all generated in the browser. The only downloads are the code and four Google fonts.
+
+| File | What it does |
+|---|---|
+| `src/story.ts` | every word: forks, consequences, memories. Start here to change the story. |
+| `src/path.ts` | the shape of the road, and age by distance |
+| `src/biomes.ts` | what each landscape looks like |
+| `src/world.ts`, `nature.ts`, `city.ts` | the land, trees and buildings, laid out ahead of the truck |
+| `src/pakistan.ts` | the landmarks, houses and animals of each region |
+| `src/truck.ts`, `art.ts` | the truck and its painting |
+| `src/shader.ts`, `sky.ts` | light, materials, weather, film look, time of day |
+| `src/audio.ts`, `chant.ts` | the score, engine, wind and horn; the singing in each region |
+| `src/main.ts` | camera, steering, story beats, the loop |
+| `src/poster.ts` | the picture you keep at the end |
+
+At load it times a few real frames and picks the sharpest picture the device can hold, then keeps adjusting while you drive.
+
+[LOOK.md](LOOK.md) lists every visual technique, place and song.
+
+In development, `safar.at(metres, [-1, 1, …])` in the console jumps to a point on the road with those turnings taken.
