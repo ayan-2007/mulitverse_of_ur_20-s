@@ -83,7 +83,9 @@ export function makeSound() {
       if (ctx) return void ctx.resume();
       ctx = new AudioContext({ latencyHint: 'playback' });
       const sr = ctx.sampleRate, comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.release.value = 0.3;
-      out = ctx.createGain(); out.gain.value = 0; out.connect(comp); comp.connect(ctx.destination); tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 9000; dry = ctx.createGain(); dry.gain.value = 0.9; tone.connect(dry); dry.connect(out);
+      out = ctx.createGain(); out.gain.value = 0; const half = ctx.createGain(), knee = ctx.createWaveShaper(); half.gain.value = 0.5; // peaks bend over above 0.7 instead of clipping
+      knee.curve = Float32Array.from({ length: 2049 }, (_, i) => { const y = (i / 1024 - 1) * 2, m = Math.abs(y); return Math.sign(y) * (m < 0.7 ? m : 0.7 + 0.25 * Math.tanh((m - 0.7) / 0.25)); });
+      out.connect(comp); comp.connect(half); half.connect(knee); knee.connect(ctx.destination); tone = ctx.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 9000; dry = ctx.createGain(); dry.gain.value = 0.9; tone.connect(dry); dry.connect(out);
       const ir = ctx.createBuffer(2, sr * 3.4, sr); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < d.length; i++) { const x = i / d.length; l += ((Math.random() * 2 - 1) - l) * (0.7 - 0.6 * x); d[i] = l * (1 - x) ** 3.2; } }
       const cv = ctx.createConvolver(); cv.buffer = ir; wet = ctx.createGain(); wet.gain.value = 0.8; wet.connect(cv); cv.connect(out); drums = ctx.createGain(); drums.gain.value = 0.85; drums.connect(tone); const ds = ctx.createGain(); ds.gain.value = 0.12; drums.connect(ds); ds.connect(wet);
       noiseB = ctx.createBuffer(1, sr * 2, sr); const nd = noiseB.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
