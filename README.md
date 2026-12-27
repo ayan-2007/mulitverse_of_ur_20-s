@@ -1,6 +1,6 @@
 # Multiverse of Your 20s — Pakistan Edition (3D Interactive Simulator)
 
-An interactive **3D future-life simulator** built with **React Three Fiber, Three.js, custom GLSL shaders, procedural PBR textures, and multi-persona Web Speech + procedural Web Audio synthesis**.
+An interactive **3D future-life simulator** built with **React Three Fiber, Three.js, custom GLSL shaders, procedural PBR textures, stylized persona voice-blips, and procedural Web Audio spatial soundscapes**.
 
 Drop into a micro-detailed floating 3D Pakistani student bedroom at **Age 18 (2026)**, pick one of **5 sculpted 3D Decision Artifacts** orbiting a glowing quantum vortex, and watch your entire room, weather, bank balance, sanity, and destiny morph year by year until **Age 28 (2036)**.
 
@@ -20,7 +20,7 @@ Drop into a micro-detailed floating 3D Pakistani student bedroom at **Age 18 (20
   - **WAPDA Load-Shedding Mode:** Breaker clunk, blinking red UPS LED, 50Hz inverter hum, and an interactive mouse-following **3D flashlight cone** to explore the blackout room.
   - **Sip Chai:** Click the steaming clay cup anytime for ceramic foley, bounce animation, and a `+Sanity` boost.
   - **Aunty / Phuppo Voice Roast:** Instant dynamic voice roasts tuned to your real-time PKR income, sanity, and age.
-- **Multi-Persona Voice & Procedural Spatial Audio:** Zero external MP3 dependencies — 100% Web Speech API persona voices (*Multiverse Narrator*, *Abu/Phuppo Radar*, *Future You Age 28*, *Quantum OS*) with automatic ambient ducking, live 24-bar audio visualizer, plus procedural ceiling fan whirr, monsoon rain/thunder, lo-fi harmonic pads, and 15 synthesized foley SFX.
+- **Procedural Spatial Audio & Stylized Game Voice Blips:** Zero external MP3 bloat and zero robotic TTS — 100% Web Audio API soundscapes (lo-fi harmonic pads, Pak Fan whirr/turbine, monsoon rain/thunder, 50Hz UPS hum, 15 synthesized foley SFX) paired with *Celeste/Undertale*-style persona musical voice blips, live 12-bar audio equalizer, and typewriter Roman-Urdu subtitles.
 - **21 Plot-Twist Dilemmas & 16 Archetype Endings:** High-stakes choices at key ages leading to shareable **1200×1500 downloadable PNG 2036 Multiverse Dossier Cards** embedded with a live snapshot of your 3D room.
 - **Parallel Universe Split-Screen Mode:** Compare two live-morphing 3D rooms side-by-side (*"Abu's MBBS vs. My Remote CS"*) with a synchronized Age 18 → 28 timeline scrubber and real-time PKR / sanity / family-approval deltas.
 
@@ -43,7 +43,7 @@ Drop into a micro-detailed floating 3D Pakistani student bedroom at **Age 18 (20
 
 - **3D & Shaders:** `three`, `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing` (ACES Filmic tone mapping + selective mipmap Bloom + Vignette), custom GLSL ES 1.00 shaders (`ChaiSteam`, `QuantumPortal`, `WindowSky`, `RainGlass`, `HologramBeam`, `EcgWaveform`)
 - **UI & State:** React 18, TypeScript, Vite 6, Tailwind CSS v4, Zustand v5, Lucide Icons
-- **Audio & Voice:** Pure Web Audio API procedural synthesis + Web Speech API multi-persona voice engine
+- **Audio & Sound Design:** Pure Web Audio API procedural synthesis (ambience, 15 foley SFX, and musical persona voice-blip engine)
 
 ---
 

@@ -24,12 +24,73 @@ interface ThemePadPreset {
   gain: number;
 }
 
-interface PersonaVoiceProfile {
-  rate: number;
-  pitch: number;
-  volume: number;
-  preferredNames: string[];
+interface PersonaBlipProfile {
+  scale: number[];
+  oscType: OscillatorType;
+  subMix: number;
+  filterStartHz: number;
+  filterEndHz: number;
+  attackSec: number;
+  decaySec: number;
+  stepMs: number;
+  gain: number;
+  pitchGlide: number;
 }
+
+const PERSONA_BLIP_PROFILES: Record<VoicePersona, PersonaBlipProfile> = {
+  // Warm baritone woodwind/marimba narrator (Ustad)
+  narrator: {
+    scale: [220.0, 246.94, 277.18, 329.63, 369.99],
+    oscType: 'triangle',
+    subMix: 0.32,
+    filterStartHz: 1180,
+    filterEndHz: 420,
+    attackSec: 0.008,
+    decaySec: 0.085,
+    stepMs: 64,
+    gain: 0.145,
+    pitchGlide: 1.04,
+  },
+  // Cheeky, bouncy, expressive Desi parent / Phuppo chatter
+  parent: {
+    scale: [392.0, 440.0, 493.88, 587.33, 659.25],
+    oscType: 'triangle',
+    subMix: 0.15,
+    filterStartHz: 2100,
+    filterEndHz: 780,
+    attackSec: 0.005,
+    decaySec: 0.068,
+    stepMs: 52,
+    gain: 0.135,
+    pitchGlide: 1.11,
+  },
+  // Warm nostalgic Rhodes / lo-fi chime (Future You, Age 28)
+  future_you: {
+    scale: [261.63, 293.66, 329.63, 392.0, 440.0],
+    oscType: 'sine',
+    subMix: 0.42,
+    filterStartHz: 980,
+    filterEndHz: 360,
+    attackSec: 0.014,
+    decaySec: 0.135,
+    stepMs: 76,
+    gain: 0.15,
+    pitchGlide: 1.015,
+  },
+  // Crisp futuristic holographic telemetry pulses (Quantum OS)
+  system: {
+    scale: [523.25, 659.25, 783.99, 987.77],
+    oscType: 'sine',
+    subMix: 0.1,
+    filterStartHz: 2800,
+    filterEndHz: 1100,
+    attackSec: 0.004,
+    decaySec: 0.055,
+    stepMs: 46,
+    gain: 0.105,
+    pitchGlide: 1.02,
+  },
+};
 
 const THEME_PAD_PRESETS: Record<RoomTheme, ThemePadPreset> = {
   // Hopeful warm Pakistani dusk — Fmaj9
@@ -83,80 +144,7 @@ const THEME_PAD_PRESETS: Record<RoomTheme, ThemePadPreset> = {
   },
 };
 
-const PERSONA_PROFILES: Record<VoicePersona, PersonaVoiceProfile> = {
-  narrator: {
-    rate: 1.02,
-    pitch: 0.94,
-    volume: 1.0,
-    preferredNames: [
-      'Microsoft Prabhat Online',
-      'Microsoft Ravi',
-      'Prabhat',
-      'Ravi',
-      'Rishi',
-      'Google English (India)',
-      'en-IN',
-      'en-PK',
-      'Microsoft Neerja Online',
-      'Neerja',
-      'Heera',
-      'Veena',
-      'Microsoft Ryan Online',
-      'Google UK English Male',
-      'Daniel',
-    ],
-  },
-  parent: {
-    rate: 1.12,
-    pitch: 1.12,
-    volume: 1.0,
-    preferredNames: [
-      'Microsoft Neerja Online',
-      'Microsoft Heera',
-      'Neerja',
-      'Heera',
-      'Veena',
-      'Google English (India)',
-      'Microsoft Swara Online',
-      'Prabhat',
-      'Ravi',
-      'Rishi',
-      'Microsoft Sonia Online',
-      'Google UK English Female',
-    ],
-  },
-  future_you: {
-    rate: 0.96,
-    pitch: 0.9,
-    volume: 0.98,
-    preferredNames: [
-      'Microsoft Prabhat Online',
-      'Rishi',
-      'Microsoft Ravi',
-      'Prabhat',
-      'Ravi',
-      'Microsoft Neerja Online',
-      'Veena',
-      'Microsoft Andrew Online',
-      'Daniel',
-      'Google US English',
-    ],
-  },
-  system: {
-    rate: 1.06,
-    pitch: 1.02,
-    volume: 0.95,
-    preferredNames: [
-      'Microsoft Neerja Online',
-      'Microsoft Prabhat Online',
-      'Microsoft Heera',
-      'Veena',
-      'Microsoft Aria Online',
-      'Google US English',
-      'Samantha',
-    ],
-  },
-};
+
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -305,14 +293,7 @@ export class AudioEngine {
     isLoadShedding: false,
   };
 
-  // Speech synthesis & Studio Pakistani Urdu Neural Clip state
-  private voices: SpeechSynthesisVoice[] = [];
-  private manualVoiceIndex = -1; // -1 = Studio Urdu Neural (ur-PK Asad & Uzma)
-  private urduNeuralEnabled = true;
-  private urduBufferCache: Map<string, AudioBuffer> = new Map();
-  private activeVoiceSource: AudioBufferSourceNode | null = null;
-  private activeVoiceHtmlAudio: HTMLAudioElement | null = null;
-  private roastClipCursor = 0;
+  // Stylized procedural dialogue blip state (zero robotic TTS!)
   private speechToken = 0;
   private subtitleCounter = 0;
   private speakingActive = false;
@@ -322,40 +303,11 @@ export class AudioEngine {
   private lastBoundaryTime = 0;
   private smoothedLevel = 0;
   private activeSubtitleCallback: SubtitleCallback | null = null;
-  private speechDelayTimer: ReturnType<typeof setTimeout> | null = null;
-  private speechKeepAliveTimer: ReturnType<typeof setInterval> | null = null;
-  private speechFallbackTimer: ReturnType<typeof setTimeout> | null = null;
-  private mutedSubtitleTimer: ReturnType<typeof setTimeout> | null = null;
+  private blipTimers: Array<ReturnType<typeof setTimeout>> = [];
+  private subtitleDismissTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    this.initVoiceListeners();
-  }
-
-  private initVoiceListeners(): void {
-    try {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-      this.refreshVoices();
-      const synth = window.speechSynthesis;
-      if (typeof synth.addEventListener === 'function') {
-        synth.addEventListener('voiceschanged', () => this.refreshVoices());
-      } else {
-        synth.onvoiceschanged = () => this.refreshVoices();
-      }
-    } catch {
-      // Ignore browsers with restricted speechSynthesis
-    }
-  }
-
-  private refreshVoices(): void {
-    try {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-      const list = window.speechSynthesis.getVoices();
-      if (list && list.length > 0) {
-        this.voices = list;
-      }
-    } catch {
-      // Ignore
-    }
+    // Pure Web Audio engine — initialized lazily on first user gesture
   }
 
   /**
@@ -382,7 +334,6 @@ export class AudioEngine {
         this.applyAmbienceTargets(0.8);
       }
 
-      this.refreshVoices();
       this.unlocked = true;
     } catch {
       // Never throw on restricted audio environments
@@ -839,338 +790,77 @@ export class AudioEngine {
   }
 
   // ====================================================================
-  // MULTI-PERSONA VOICE SYNTHESIS (Web Speech API + Companion Web Audio)
+  // STYLIZED GAME VOICE BLIPS & TYPEWRITER SUBTITLES (Zero Robotic TTS)
   // ====================================================================
 
-  private getDesiRankedVoices(): SpeechSynthesisVoice[] {
-    if (this.voices.length === 0) {
-      this.refreshVoices();
-    }
-    const pool = this.voices.filter((v) => {
-      const lang = v.lang.toLowerCase();
-      return (
-        lang.startsWith('en') ||
-        lang.startsWith('ur') ||
-        lang.startsWith('hi')
-      );
-    });
-    const list = pool.length > 0 ? [...pool] : [...this.voices];
-    return list.sort((a, b) => this.scoreDesiVoice(b, 'narrator') - this.scoreDesiVoice(a, 'narrator'));
-  }
+  private playDialogueBlip(
+    persona: VoicePersona,
+    charCode: number,
+    inflection: 'normal' | 'question' | 'exclaim'
+  ): void {
+    if (!this.soundEnabled || !this.voiceEnabled || !this.ctx || !this.cueGain) return;
+    if (this.ctx.state !== 'running') return;
 
-  private scoreDesiVoice(v: SpeechSynthesisVoice, persona: VoicePersona): number {
-    let score = 0;
-    const name = v.name.toLowerCase();
-    const lang = v.lang.toLowerCase();
-
-    // Strongest boost for authentic South Asian / Desi English accents
-    if (lang === 'en-pk' || lang.startsWith('en-pk')) score += 160;
-    if (lang === 'en-in' || lang.startsWith('en-in')) score += 145;
-    if (
-      name.includes('prabhat') ||
-      name.includes('neerja') ||
-      name.includes('ravi') ||
-      name.includes('heera') ||
-      name.includes('rishi') ||
-      name.includes('veena') ||
-      name.includes('india') ||
-      name.includes('pakistan')
-    ) {
-      score += 120;
-    }
-
-    // Neural / Online voices sound dramatically more expressive & human
-    if (name.includes('natural') || name.includes('neural') || name.includes('online')) {
-      score += 55;
-    }
-    if (name.includes('google')) score += 32;
-    if (name.includes('microsoft')) score += 26;
-
-    // Persona gender/tone preference among Desi voices
-    const isFemale =
-      name.includes('neerja') ||
-      name.includes('heera') ||
-      name.includes('veena') ||
-      name.includes('swara') ||
-      name.includes('sonia') ||
-      name.includes('aria') ||
-      name.includes('female');
-    const isMale =
-      name.includes('prabhat') ||
-      name.includes('ravi') ||
-      name.includes('rishi') ||
-      name.includes('madhur') ||
-      name.includes('asad') ||
-      name.includes('ryan') ||
-      name.includes('guy') ||
-      name.includes('daniel') ||
-      name.includes('male');
-
-    if (persona === 'parent' && isFemale) score += 24;
-    if ((persona === 'narrator' || persona === 'future_you') && isMale) score += 24;
-
-    // Avoid pure non-English scripts for English/Roman-Urdu lines unless nothing else exists
-    if (lang.startsWith('ur') || lang.startsWith('hi')) {
-      score -= 80;
-    }
-
-    return score;
-  }
-
-  public getActiveVoiceName(): string {
-    if (this.urduNeuralEnabled && this.manualVoiceIndex === -1) {
-      return 'Urdu Neural (Asad & Uzma)';
-    }
-    const v = this.selectVoiceForPersona('narrator');
-    if (!v) return 'Urdu Neural (Asad & Uzma)';
-    return v.name
-      .replace(/Microsoft\s+/i, '')
-      .replace(/\s+Online\s*\(Natural\)/i, '')
-      .replace(/\s*-\s*English\s*\(([^)]+)\)/i, ' ($1)')
-      .trim();
-  }
-
-  public cycleVoiceOverride(): string {
-    const ranked = this.getDesiRankedVoices();
-    if (this.urduNeuralEnabled && this.manualVoiceIndex === -1) {
-      if (ranked.length === 0) return 'Urdu Neural (Asad & Uzma)';
-      this.urduNeuralEnabled = false;
-      this.manualVoiceIndex = 0;
-      return this.getActiveVoiceName();
-    }
-    if (ranked.length === 0 || this.manualVoiceIndex >= ranked.length - 1) {
-      this.urduNeuralEnabled = true;
-      this.manualVoiceIndex = -1;
-      return 'Urdu Neural (Asad & Uzma)';
-    }
-    this.manualVoiceIndex += 1;
-    return this.getActiveVoiceName();
-  }
-
-  private resolveUrduClipId(cleanText: string, persona: VoicePersona): string | null {
-    const t = cleanText.toLowerCase();
-
-    // Welcome
-    if (t.includes('pak fan chal raha hai') || t.includes('welcome to age eighteen')) {
-      return 'welcome';
-    }
-
-    // Chaos events
-    if (t.includes('light chali gayi') || t.includes('wapda strikes') || t.includes('k-electric')) {
-      return 'chaos_loadShedding';
-    }
-    if (t.includes('light aa gayi') || t.includes('bijli wapis')) {
-      return 'chaos_powerRestored';
-    }
-    if (t.includes('ninety-nine') || t.includes('helicopter') || t.includes('regulator torr')) {
-      return 'chaos_fanOverclock';
-    }
-    if (t.includes('doodh patti') || t.includes('kadak') || t.includes('isi chai ke cup') || t.includes('tez patti')) {
-      return 'chaos_chaiSip';
-    }
-    if (t.includes('parallel') || t.includes('do parallel zindagiyan')) {
-      return 'chaos_parallelMode';
-    }
-    if (t.includes('age twenty-eight') || t.includes('twenty thirty-six') || t.includes('das saal pooray')) {
-      return 'chaos_endingUnlock';
-    }
-
-    // Artifact Hover Whispers
-    if (t.includes('shaadi rishtay line mein') || t.includes('neend aur jawani')) {
-      return 'hover_mbbs';
-    }
-    if (t.includes('fix their wi-fi') || t.includes('coding aur dollaron')) {
-      return 'hover_cs_remote';
-    }
-    if (t.includes('europe ka khwaab') || t.includes('germany free scholarship')) {
-      return 'hover_abroad';
-    }
-    if (t.includes('css officer ban') || t.includes('full underground')) {
-      return 'hover_css';
-    }
-    if (t.includes('mark zuckerberg of gulberg') || t.includes('seedha router pe')) {
-      return 'hover_startup';
-    }
-
-    // Roasts (Uzma & Asad Pakistani Urdu roasts!)
-    if (
-      t.includes('bilal') ||
-      t.includes('dawat') ||
-      t.includes('phuppo ne') ||
-      t.includes('panadol') ||
-      t.includes('kanal ka plot') ||
-      t.includes('anda paratha') ||
-      t.includes('chaudah million') ||
-      t.includes('rishta aunty') ||
-      t.includes('dark circles') ||
-      t.includes('lambi saans') ||
-      t.includes('toblerone') ||
-      t.includes('printer theek')
-    ) {
-      const idx = this.roastClipCursor % 8;
-      this.roastClipCursor += 1;
-      return `roast_${idx}`;
-    }
-
-    // Path Intros & Milestones
-    if (t.includes('mbbs') || t.includes('doctor') || t.includes('ward') || t.includes('house job') || t.includes('usmle') || t.includes('stethoscope')) {
-      return t.includes('age') || t.includes('ward') || t.includes('house') || t.includes('usmle')
-        ? 'mile_mbbs'
-        : 'intro_mbbs';
-    }
-    if (t.includes('leetcode') || t.includes('upwork') || t.includes('remote') || t.includes('dollar') || t.includes('coding') || t.includes('fast') || t.includes('gpu') || t.includes('dev')) {
-      return t.includes('client') || t.includes('ai') || t.includes('senior') || t.includes('burnout')
-        ? 'mile_cs_remote'
-        : 'intro_cs_remote';
-    }
-    if (t.includes('visa') || t.includes('passport') || t.includes('europe') || t.includes('germany') || t.includes('uk') || t.includes('snow') || t.includes('delivery')) {
-      return t.includes('snow') || t.includes('delivery') || t.includes('lonely') || t.includes('ammi')
-        ? 'mile_abroad'
-        : 'intro_abroad';
-    }
-    if (t.includes('css') || t.includes('dawn') || t.includes('commissioner') || t.includes('fountain pen') || t.includes('bureaucracy')) {
-      return t.includes('attempt') || t.includes('result') || t.includes('commissioner')
-        ? 'mile_css'
-        : 'intro_css';
-    }
-    if (t.includes('startup') || t.includes('founder') || t.includes('pitch') || t.includes('unicorn') || t.includes('mrr') || t.includes('runway') || t.includes('gulberg')) {
-      return t.includes('runway') || t.includes('investor') || t.includes('users') || t.includes('seed')
-        ? 'mile_startup'
-        : 'intro_startup';
-    }
-
-    // Fallback: if persona is parent (e.g. dilemma reaction), play a witty Pakistani Urdu parent clip
-    if (persona === 'parent') {
-      const idx = this.roastClipCursor % 8;
-      this.roastClipCursor += 1;
-      return `roast_${idx}`;
-    }
-
-    return null;
-  }
-
-  private async playUrduClip(clipId: string, token: number): Promise<boolean> {
-    const url = `/audio/urdu/${clipId}.mp3`;
     try {
-      // Preferred path: decode into Web Audio so live FFT spectrum & ambient ducking work at studio quality
-      if (this.ctx && this.masterGain) {
-        if (this.ctx.state === 'suspended') {
-          await this.ctx.resume().catch(() => undefined);
-        }
-        if (this.speechToken !== token) return false;
+      const ctx = this.ctx;
+      const now = ctx.currentTime;
+      const profile = PERSONA_BLIP_PROFILES[persona];
 
-        let buffer = this.urduBufferCache.get(clipId);
-        if (!buffer) {
-          const resp = await fetch(url);
-          if (!resp.ok) return false;
-          const arr = await resp.arrayBuffer();
-          if (this.speechToken !== token) return false;
-          buffer = await this.ctx.decodeAudioData(arr);
-          this.urduBufferCache.set(clipId, buffer);
-        }
+      // Deterministic musical note picked from character hash + micro-human pitch drift
+      const noteIdx = Math.abs(charCode * 7 + Math.floor(now * 19)) % profile.scale.length;
+      let freq = profile.scale[noteIdx] * (0.985 + Math.random() * 0.03);
+      if (inflection === 'question') freq *= 1.18;
+      if (inflection === 'exclaim') freq *= 1.09;
 
-        if (this.speechToken !== token) return false;
-
-        const source = this.ctx.createBufferSource();
-        source.buffer = buffer;
-
-        const voiceGain = this.ctx.createGain();
-        voiceGain.gain.setValueAtTime(1.18, this.ctx.currentTime);
-
-        source.connect(voiceGain);
-        voiceGain.connect(this.masterGain);
-
-        this.activeVoiceSource = source;
-        this.speakingActive = true;
-        this.speechStartTime = performance.now();
-        this.speechBurstEnergy = 1.0;
-        this.setDucking(true);
-
-        source.onended = () => {
-          if (this.activeVoiceSource === source) {
-            this.activeVoiceSource = null;
-          }
-          if (this.speechToken !== token) return;
-          this.speakingActive = false;
-          this.speechBurstEnergy = 0;
-          this.clearSpeechTimers();
-          this.setDucking(false);
-          this.clearSubtitleForToken(token);
-        };
-
-        source.start(0);
-        return true;
-      }
-
-      // Lightweight HTMLAudio fallback if AudioContext is unavailable
-      const audio = new Audio(url);
-      audio.volume = 1.0;
-      this.activeVoiceHtmlAudio = audio;
-      this.speakingActive = true;
-      this.speechStartTime = performance.now();
-      this.speechBurstEnergy = 1.0;
-
-      audio.onended = () => {
-        if (this.activeVoiceHtmlAudio === audio) {
-          this.activeVoiceHtmlAudio = null;
-        }
-        if (this.speechToken !== token) return;
-        this.speakingActive = false;
-        this.speechBurstEnergy = 0;
-        this.clearSubtitleForToken(token);
-      };
-      audio.onerror = () => {
-        if (this.activeVoiceHtmlAudio === audio) {
-          this.activeVoiceHtmlAudio = null;
-        }
-      };
-      await audio.play();
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  private selectVoiceForPersona(persona: VoicePersona): SpeechSynthesisVoice | null {
-    if (this.voices.length === 0) {
-      this.refreshVoices();
-    }
-    if (this.voices.length === 0) return null;
-
-    if (this.manualVoiceIndex >= 0) {
-      const ranked = this.getDesiRankedVoices();
-      if (ranked.length > 0) {
-        return ranked[this.manualVoiceIndex % ranked.length];
-      }
-    }
-
-    const profile = PERSONA_PROFILES[persona];
-
-    // 1. Direct match against Desi-first persona-preferred names or lang tags
-    for (const pref of profile.preferredNames) {
-      const needle = pref.toLowerCase();
-      const match = this.voices.find(
-        (v) => v.name.toLowerCase().includes(needle) || v.lang.toLowerCase().includes(needle)
+      const osc = ctx.createOscillator();
+      osc.type = profile.oscType;
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(
+        freq * (inflection === 'question' ? 1.14 : profile.pitchGlide),
+        now + profile.decaySec * 0.65
       );
-      if (match) return match;
-    }
 
-    // 2. Score all candidate voices with heavy Desi accent priority
-    const englishVoices = this.voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
-    const pool = englishVoices.length > 0 ? englishVoices : this.voices;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(profile.filterStartHz, now);
+      filter.frequency.exponentialRampToValueAtTime(profile.filterEndHz, now + profile.decaySec);
+      filter.Q.setValueAtTime(persona === 'parent' ? 3.2 : 1.6, now);
 
-    let bestVoice = pool[0];
-    let bestScore = -Infinity;
+      const env = ctx.createGain();
+      const peak = profile.gain * (inflection === 'exclaim' ? 1.15 : 1.0);
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(peak, now + profile.attackSec);
+      env.gain.exponentialRampToValueAtTime(0.0001, now + profile.decaySec + 0.015);
 
-    for (const v of pool) {
-      const score = this.scoreDesiVoice(v, persona);
-      if (score > bestScore) {
-        bestScore = score;
-        bestVoice = v;
+      osc.connect(filter);
+      filter.connect(env);
+      env.connect(this.cueGain);
+
+      osc.start(now);
+      osc.stop(now + profile.decaySec + 0.03);
+
+      // Warm sub-harmonic body so blips sound lush instead of thin beeps
+      if (profile.subMix > 0) {
+        const sub = ctx.createOscillator();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(freq * 0.5, now);
+
+        const subGain = ctx.createGain();
+        subGain.gain.setValueAtTime(0.0001, now);
+        subGain.gain.linearRampToValueAtTime(peak * profile.subMix, now + profile.attackSec);
+        subGain.gain.exponentialRampToValueAtTime(0.0001, now + profile.decaySec + 0.02);
+
+        sub.connect(subGain);
+        subGain.connect(this.cueGain);
+        sub.start(now);
+        sub.stop(now + profile.decaySec + 0.035);
       }
-    }
 
-    return bestVoice;
+      this.speechBurstEnergy = 1.0;
+      this.lastBoundaryTime = performance.now();
+    } catch {
+      // Ignore Web Audio scheduling errors
+    }
   }
 
   public speak(
@@ -1181,7 +871,6 @@ export class AudioEngine {
     const cleanText = text.trim();
     if (!cleanText) return;
 
-    // Cancel any previous narration cleanly
     this.cancelCurrentSpeechOnly();
 
     const token = ++this.speechToken;
@@ -1204,154 +893,78 @@ export class AudioEngine {
       }
     }
 
-    const speechSupported =
-      typeof window !== 'undefined' &&
-      'speechSynthesis' in window &&
-      typeof SpeechSynthesisUtterance !== 'undefined';
-
-    if (!this.voiceEnabled) {
-      // Keep subtitle readable briefly when muted, then clear
-      if (onSubtitle) {
-        const readDuration = clamp(cleanText.length * 52, 2600, 7500);
-        this.mutedSubtitleTimer = setTimeout(() => {
-          if (this.speechToken === token) {
-            this.clearSubtitleForToken(token);
-          }
-        }, readDuration);
-      }
-      return;
+    // Play signature persona intro chime + smooth ambient ducking
+    if (this.voiceEnabled && this.soundEnabled) {
+      this.playPersonaCue(persona);
     }
 
-    // Play subtle persona-tuned Web Audio intro cue
-    this.playPersonaCue(persona);
+    const profile = PERSONA_BLIP_PROFILES[persona];
+    const words = cleanText.split(/\s+/).filter(Boolean);
+    // Keep cadence lively and musical (cap total blips so long sentences stay tasteful)
+    const maxBlips = Math.min(28, Math.max(6, Math.round(words.length * 1.45)));
 
-    // Engage ambient ducking & live waveform state right away
-    this.speakingActive = true;
-    this.speechStartTime = performance.now();
-    this.speechBurstEnergy = 0.85;
-    this.lastBoundaryTime = performance.now();
-    this.setDucking(true);
+    let cursorMs = 55;
+    let blipCount = 0;
 
-    // Priority 1: Studio Pakistani Urdu Neural Voice Clips (ur-PK Asad & Uzma)
-    const urduClipId = this.urduNeuralEnabled
-      ? this.resolveUrduClipId(cleanText, persona)
-      : null;
+    if (this.voiceEnabled && this.soundEnabled) {
+      this.speakingActive = true;
+      this.speechStartTime = performance.now();
+      this.speechBurstEnergy = 0.85;
+      this.lastBoundaryTime = performance.now();
+      this.setDucking(true);
 
-    if (urduClipId) {
-      void this.playUrduClip(urduClipId, token).then((played) => {
-        if (!played && this.speechToken === token) {
-          if (speechSupported) {
-            this.speakWithBrowserTts(cleanText, persona, token);
-          } else {
-            this.speakingActive = false;
-            this.setDucking(false);
-            this.clearSubtitleForToken(token);
-          }
+      for (let w = 0; w < words.length && blipCount < maxBlips; w += 1) {
+        const word = words[w];
+        const endsQuestion = word.endsWith('?');
+        const endsExclaim = word.endsWith('!');
+        const endsPause = /[,.;:—–-]$/.test(word);
+        const syllables = word.length > 7 ? 2 : 1;
+
+        for (let s = 0; s < syllables && blipCount < maxBlips; s += 1) {
+          const isLastOfWord = s === syllables - 1;
+          const inflection: 'normal' | 'question' | 'exclaim' =
+            isLastOfWord && endsQuestion
+              ? 'question'
+              : isLastOfWord && endsExclaim
+                ? 'exclaim'
+                : 'normal';
+          const code = word.charCodeAt(Math.min(s * 3, word.length - 1)) || 65;
+          const fireAt = cursorMs;
+
+          const timer = setTimeout(() => {
+            if (this.speechToken !== token) return;
+            this.playDialogueBlip(persona, code, inflection);
+          }, fireAt);
+          this.blipTimers.push(timer);
+
+          cursorMs += profile.stepMs + (s === 0 ? 12 : 0);
+          blipCount += 1;
         }
-      });
-      return;
+
+        cursorMs += endsPause ? 125 : 42;
+      }
+
+      // Smoothly finish active voice equalizer & restore ambient volume right after last blip
+      const endVoiceTimer = setTimeout(() => {
+        if (this.speechToken !== token) return;
+        this.speakingActive = false;
+        this.speechBurstEnergy = 0;
+        this.setDucking(false);
+      }, cursorMs + 140);
+      this.blipTimers.push(endVoiceTimer);
     }
 
-    if (!speechSupported) {
-      if (onSubtitle) {
-        const readDuration = clamp(cleanText.length * 52, 2600, 7500);
-        this.mutedSubtitleTimer = setTimeout(() => {
-          if (this.speechToken === token) {
-            this.clearSubtitleForToken(token);
-          }
-        }, readDuration);
+    // Keep punchy Roman-Urdu subtitle cleanly readable after typing finishes
+    const readHoldMs = clamp(cleanText.length * 46, 2800, 6800);
+    const totalVisibleMs = Math.max(cursorMs + 1600, readHoldMs);
+    this.subtitleDismissTimer = setTimeout(() => {
+      if (this.speechToken === token) {
+        this.speakingActive = false;
+        this.speechBurstEnergy = 0;
+        this.setDucking(false);
+        this.clearSubtitleForToken(token);
       }
-      return;
-    }
-
-    this.speakWithBrowserTts(cleanText, persona, token);
-  }
-
-  private speakWithBrowserTts(
-    cleanText: string,
-    persona: VoicePersona,
-    token: number
-  ): void {
-    const startUtterance = (): void => {
-      if (this.speechToken !== token) return;
-      try {
-        const synth = window.speechSynthesis;
-        const utterance = new SpeechSynthesisUtterance(cleanText);
-        const profile = PERSONA_PROFILES[persona];
-        const voice = this.selectVoiceForPersona(persona);
-
-        if (voice) {
-          utterance.voice = voice;
-          utterance.lang = voice.lang;
-        } else {
-          utterance.lang = 'en-US';
-        }
-
-        utterance.rate = profile.rate;
-        utterance.pitch = profile.pitch;
-        utterance.volume = profile.volume;
-
-        utterance.onstart = () => {
-          if (this.speechToken !== token) return;
-          this.speakingActive = true;
-          this.speechStartTime = performance.now();
-          this.speechBurstEnergy = 1.0;
-          this.setDucking(true);
-        };
-
-        utterance.onboundary = () => {
-          if (this.speechToken !== token) return;
-          this.speechBurstEnergy = 1.0;
-          this.lastBoundaryTime = performance.now();
-        };
-
-        const finishSpeech = (): void => {
-          if (this.speechToken !== token) return;
-          this.speakingActive = false;
-          this.speechBurstEnergy = 0;
-          this.clearSpeechTimers();
-          this.setDucking(false);
-          this.clearSubtitleForToken(token);
-        };
-
-        utterance.onend = finishSpeech;
-        utterance.onerror = finishSpeech;
-
-        synth.speak(utterance);
-
-        // Chrome bug workaround: long utterances pause after ~15s unless resumed
-        this.speechKeepAliveTimer = setInterval(() => {
-          if (this.speechToken !== token) {
-            this.clearSpeechTimers();
-            return;
-          }
-          try {
-            if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
-              window.speechSynthesis.resume();
-            }
-          } catch {
-            // Ignore
-          }
-        }, 7500);
-
-        // Safety fallback in case browser drops onend event
-        const maxDurationMs = Math.max(5500, cleanText.length * 105 + 3200);
-        this.speechFallbackTimer = setTimeout(() => {
-          if (this.speechToken === token) {
-            finishSpeech();
-          }
-        }, maxDurationMs);
-      } catch {
-        if (this.speechToken === token) {
-          this.speakingActive = false;
-          this.setDucking(false);
-          this.clearSubtitleForToken(token);
-        }
-      }
-    };
-
-    // Tiny 32ms delay after cancel prevents Chrome from silently dropping rapid back-to-back speak() calls
-    this.speechDelayTimer = setTimeout(startUtterance, 32);
+    }, totalVisibleMs);
   }
 
   public stopVoice(): void {
@@ -1374,53 +987,16 @@ export class AudioEngine {
 
   private cancelCurrentSpeechOnly(): void {
     this.clearSpeechTimers();
-    if (this.activeVoiceSource) {
-      try {
-        this.activeVoiceSource.onended = null;
-        this.activeVoiceSource.stop();
-        this.activeVoiceSource.disconnect();
-      } catch {
-        // Ignore already-stopped source
-      }
-      this.activeVoiceSource = null;
-    }
-    if (this.activeVoiceHtmlAudio) {
-      try {
-        this.activeVoiceHtmlAudio.onended = null;
-        this.activeVoiceHtmlAudio.pause();
-        this.activeVoiceHtmlAudio.currentTime = 0;
-      } catch {
-        // Ignore
-      }
-      this.activeVoiceHtmlAudio = null;
-    }
-    try {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-          window.speechSynthesis.cancel();
-        }
-      }
-    } catch {
-      // Ignore
-    }
   }
 
   private clearSpeechTimers(): void {
-    if (this.speechDelayTimer) {
-      clearTimeout(this.speechDelayTimer);
-      this.speechDelayTimer = null;
+    for (const timer of this.blipTimers) {
+      clearTimeout(timer);
     }
-    if (this.speechKeepAliveTimer) {
-      clearInterval(this.speechKeepAliveTimer);
-      this.speechKeepAliveTimer = null;
-    }
-    if (this.speechFallbackTimer) {
-      clearTimeout(this.speechFallbackTimer);
-      this.speechFallbackTimer = null;
-    }
-    if (this.mutedSubtitleTimer) {
-      clearTimeout(this.mutedSubtitleTimer);
-      this.mutedSubtitleTimer = null;
+    this.blipTimers = [];
+    if (this.subtitleDismissTimer) {
+      clearTimeout(this.subtitleDismissTimer);
+      this.subtitleDismissTimer = null;
     }
   }
 
@@ -1541,39 +1117,25 @@ export class AudioEngine {
   // ====================================================================
 
   public isSpeaking(): boolean {
-    if (!this.speakingActive) return false;
-    try {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        // Keep true during brief startup window (<450ms) before browser flags .speaking
-        const elapsed = performance.now() - this.speechStartTime;
-        if (elapsed > 600 && !window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
-          this.speakingActive = false;
-          this.setDucking(false);
-          return false;
-        }
-      }
-    } catch {
-      // Ignore
-    }
     return this.speakingActive;
   }
 
   private computeSpeechEnvelope(nowMs: number): number {
     if (!this.isSpeaking()) return 0;
 
-    // Decay word-boundary impulse naturally
+    // Decay blip impulse naturally between syllables
     const sinceBoundary = Math.max(0, nowMs - this.lastBoundaryTime);
-    const boundaryPulse = this.speechBurstEnergy * Math.exp(-sinceBoundary / 170);
+    const boundaryPulse = this.speechBurstEnergy * Math.exp(-sinceBoundary / 150);
 
-    // Organic multi-rate syllabic cadence (3.8Hz - 7.1Hz speech syllables + breath dips)
     const t = (nowMs - this.speechStartTime) * 0.001;
-    const rateScale = PERSONA_PROFILES[this.activePersona]?.rate ?? 1.0;
+    const stepMs = PERSONA_BLIP_PROFILES[this.activePersona]?.stepMs ?? 60;
+    const rateScale = clamp(64 / stepMs, 0.75, 1.4);
     const syllableA = 0.5 + 0.5 * Math.sin(t * 21.5 * rateScale);
     const syllableB = 0.5 + 0.5 * Math.sin(t * 13.7 * rateScale + 1.3);
     const phraseBreath = 0.62 + 0.38 * Math.sin(t * 3.1 + 0.4);
     const cadence = (syllableA * 0.55 + syllableB * 0.45) * phraseBreath;
 
-    return clamp(0.24 + cadence * 0.56 + boundaryPulse * 0.32, 0.12, 1.0);
+    return clamp(0.2 + cadence * 0.48 + boundaryPulse * 0.42, 0.12, 1.0);
   }
 
   /**

@@ -114,7 +114,7 @@ export function IntroSplash() {
           >
             <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/45 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
             <Volume2 className="h-4 w-4 shrink-0 stroke-[2.5]" />
-            <span>ENTER WITH DESI VOICE &amp; AUDIO</span>
+            <span>ENTER WITH 3D AUDIO</span>
           </button>
 
           <button

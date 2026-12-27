@@ -1,8 +1,8 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ArrowLeft, AudioLines, Award, Camera, ChevronDown, ChevronUp, Coffee,
-  Columns2, Fan, Landmark, Mic, Mic2, MicOff, Pause, Plane, Play,
-  Rocket, RotateCcw, Stethoscope, Terminal, Volume2, VolumeX, X, Zap,
+  ArrowLeft, Award, Camera, ChevronDown, ChevronUp, Coffee,
+  Columns2, Fan, Landmark, MessageSquare, MessageSquareOff, Pause, Plane, Play,
+  Rocket, RotateCcw, Sparkles, Stethoscope, Terminal, Volume2, VolumeX, X, Zap,
 } from 'lucide-react';
 import { audioEngine } from '../audio/audioEngine';
 import { ARTIFACT_HOVER_LINES, AUNTY_ROASTS, getChaosLine, getDynamicRoast } from '../audio/voiceScripts';
@@ -50,6 +50,28 @@ const VoiceSubtitlePill = memo(function VoiceSubtitlePill({
 }) {
   const barRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const [speakingLive, setSpeakingLive] = useState(false);
+  const [typedCount, setTypedCount] = useState(0);
+
+  // Smooth typewriter reveal synced to stylized game voice blips
+  useEffect(() => {
+    if (!subtitle) {
+      setTypedCount(0);
+      return;
+    }
+    setTypedCount(0);
+    const total = subtitle.text.length;
+    const stepMs = 20;
+    const id = window.setInterval(() => {
+      setTypedCount((prev) => {
+        if (prev >= total) {
+          window.clearInterval(id);
+          return total;
+        }
+        return prev + 2;
+      });
+    }, stepMs);
+    return () => window.clearInterval(id);
+  }, [subtitle]);
 
   useEffect(() => {
     let rafId = 0;
@@ -74,11 +96,13 @@ const VoiceSubtitlePill = memo(function VoiceSubtitlePill({
   if (!subtitle && !speakingLive) return null;
 
   const tone = PERSONA_COLORS[subtitle?.persona ?? audioEngine.getActivePersona()] ?? PERSONA_COLORS.narrator;
+  const shownText = subtitle ? subtitle.text.slice(0, typedCount) : '';
+  const stillTyping = Boolean(subtitle && typedCount < subtitle.text.length);
 
   return (
-    <div className="pointer-events-auto mb-2 max-w-[min(92vw,660px)]">
-      <div className="glass-pill flex items-center gap-2.5 rounded-full px-3 py-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.55)]">
-        <div aria-hidden="true" className="flex h-4 w-11 shrink-0 items-end gap-[2px]">
+    <div className="pointer-events-auto mb-2 max-w-[min(92vw,680px)]">
+      <div className="glass-pill flex items-center gap-2.5 rounded-2xl px-3.5 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.58)]">
+        <div aria-hidden="true" className="flex h-4 w-10 shrink-0 items-end gap-[2px]">
           {Array.from({ length: EQ_BARS }).map((_, idx) => (
             <span
               key={idx}
@@ -89,13 +113,22 @@ const VoiceSubtitlePill = memo(function VoiceSubtitlePill({
           ))}
         </div>
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} />
-        <p title={subtitle?.text} className="min-w-0 flex-1 truncate text-xs text-slate-100/95">
-          {subtitle ? `“${subtitle.text}”` : 'Desi Narrator speaking…'}
+        <p className="min-w-0 flex-1 text-xs leading-snug text-slate-100/95">
+          {subtitle && (
+            <>
+              <span className="mr-1.5 font-mono-tech text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                {subtitle.speakerLabel}:
+              </span>
+              “{shownText}
+              {stillTyping && <span className="ml-0.5 inline-block h-3 w-1 animate-pulse bg-cyan-300 align-middle" />}
+              {!stillTyping && '”'}
+            </>
+          )}
         </p>
         <button
           type="button"
           onClick={onDismiss}
-          title="Dismiss subtitle & stop voice"
+          title="Dismiss dialogue"
           className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-white/10 hover:text-white cursor-pointer"
         >
           <X className="h-3 w-3" />
@@ -114,22 +147,17 @@ export function HudOverlay() {
 
   const [statsOpen, setStatsOpen] = useState(false);
   const [camOpen, setCamOpen] = useState(false);
-  const [voiceName, setVoiceName] = useState(() => audioEngine.getActiveVoiceName());
 
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const camWrapRef = useRef<HTMLDivElement | null>(null);
   const parallelCountRef = useRef(0);
 
   useEffect(() => {
-    const sync = () => setVoiceName(audioEngine.getActiveVoiceName());
-    sync();
-    window.speechSynthesis?.addEventListener?.('voiceschanged', sync);
     const onDown = (e: MouseEvent) => {
       if (camWrapRef.current && !camWrapRef.current.contains(e.target as Node)) setCamOpen(false);
     };
     window.addEventListener('mousedown', onDown);
     return () => {
-      window.speechSynthesis?.removeEventListener?.('voiceschanged', sync);
       window.removeEventListener('mousedown', onDown);
       if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
     };
@@ -141,8 +169,6 @@ export function HudOverlay() {
 
   const currentAge = activePath ? Math.floor(18 + yearProgress) : 18;
   const activeCamLabel = CAMERA_PRESETS.find((c) => c.id === cameraPreset)?.label ?? 'Overview';
-  const shortVoiceTag =
-    voiceName === 'Default Voice' ? 'Desi' : voiceName.split(/[(-]/)[0].trim().slice(0, 10) || 'Desi';
 
   const speakCue = useCallback((text: string, persona: VoicePersona) => {
     audioEngine.speak(text, persona, (sub) => useMultiverseStore.getState().setActiveSubtitle(sub));
@@ -181,13 +207,6 @@ export function HudOverlay() {
     const s = useMultiverseStore.getState();
     s.clearSubtitle();
     s.returnToHub();
-  }, []);
-
-  const handleCycleVoice = useCallback(() => {
-    clickSfx();
-    const next = audioEngine.cycleVoiceOverride();
-    setVoiceName(next);
-    useMultiverseStore.getState().addToast(`Voice: ${next}`, '#a855f7');
   }, []);
 
   const handleToggleSound = useCallback(() => {
@@ -370,19 +389,14 @@ export function HudOverlay() {
             )}
           </div>
 
-          <button type="button" onClick={handleCycleVoice} title={`Cycle Desi Voice · Active: ${voiceName}`} className="inline-flex h-7 items-center gap-1 rounded-full px-2.5 font-mono-tech text-[10px] font-semibold text-purple-200 hover:bg-purple-500/20 cursor-pointer">
-            <AudioLines className="h-3 w-3 text-purple-300" />
-            <span className="hidden sm:inline">{shortVoiceTag}</span>
-          </button>
-
           <span className="mx-0.5 h-4 w-px bg-white/10" />
 
           <button type="button" onClick={handleToggleSound} title={soundEnabled ? 'Mute 3D Audio' : 'Unmute 3D Audio'} className={`flex h-7 w-7 items-center justify-center rounded-full cursor-pointer ${soundEnabled ? 'text-emerald-300 hover:bg-emerald-500/15' : 'text-rose-400 hover:bg-rose-500/15'}`}>
             {soundEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
           </button>
 
-          <button type="button" onClick={handleToggleVoice} title={voiceEnabled ? 'Mute Narrator Voice' : 'Enable Narrator Voice'} className={`flex h-7 w-7 items-center justify-center rounded-full cursor-pointer ${voiceEnabled ? 'text-purple-200 hover:bg-purple-500/15' : 'text-slate-500 hover:text-slate-300'}`}>
-            {voiceEnabled ? <Mic className="h-3.5 w-3.5" /> : <MicOff className="h-3.5 w-3.5" />}
+          <button type="button" onClick={handleToggleVoice} title={voiceEnabled ? 'Mute Dialogue Blips' : 'Enable Dialogue Blips'} className={`flex h-7 w-7 items-center justify-center rounded-full cursor-pointer ${voiceEnabled ? 'text-purple-200 hover:bg-purple-500/15' : 'text-slate-500 hover:text-slate-300'}`}>
+            {voiceEnabled ? <MessageSquare className="h-3.5 w-3.5" /> : <MessageSquareOff className="h-3.5 w-3.5" />}
           </button>
         </div>
       </div>
@@ -414,8 +428,8 @@ export function HudOverlay() {
           <Fan className={`h-4 w-4 ${fanSpeed > 0 ? 'animate-spin' : ''}`} style={fanSpeed > 0 ? { animationDuration: fanDuration } : undefined} />
         </button>
 
-        <button type="button" onClick={handleAuntyRoast} title="🎙️ Desi Aunty Roast" className="glass-pill flex h-10 w-10 items-center justify-center rounded-full text-fuchsia-300 transition-transform hover:scale-110 hover:border-fuchsia-400/60 active:scale-95 cursor-pointer">
-          <Mic2 className="h-4 w-4" />
+        <button type="button" onClick={handleAuntyRoast} title="✨ Desi Aunty Roast" className="glass-pill flex h-10 w-10 items-center justify-center rounded-full text-fuchsia-300 transition-transform hover:scale-110 hover:border-fuchsia-400/60 active:scale-95 cursor-pointer">
+          <Sparkles className="h-4 w-4" />
         </button>
       </aside>
 
