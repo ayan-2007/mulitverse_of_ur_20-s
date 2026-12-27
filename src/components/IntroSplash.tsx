@@ -1,14 +1,7 @@
 import { useCallback, useState } from 'react';
-import {
-  Mouse,
-  Pointer,
-  Sparkles,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
+import { Volume2 } from 'lucide-react';
 import { audioEngine } from '../audio/audioEngine';
 import { WELCOME_VOICE } from '../audio/voiceScripts';
-import { CAREER_PATH_LIST } from '../data/paths';
 import { useMultiverseStore } from '../store/useMultiverseStore';
 
 export function IntroSplash() {
@@ -35,14 +28,13 @@ export function IntroSplash() {
 
     enterExperience();
 
-    // Slight beat after portal burst so the cinematic narrator voice lands smoothly
     window.setTimeout(() => {
       audioEngine.speak(
         WELCOME_VOICE.text,
         WELCOME_VOICE.persona,
         (subtitle) => setActiveSubtitle(subtitle)
       );
-    }, 280);
+    }, 260);
   }, [
     exiting,
     soundEnabled,
@@ -53,7 +45,7 @@ export function IntroSplash() {
     setActiveSubtitle,
   ]);
 
-  const handleEnterQuietly = useCallback(() => {
+  const handleEnterMuted = useCallback(() => {
     if (exiting) return;
     setExiting(true);
 
@@ -64,7 +56,6 @@ export function IntroSplash() {
 
     enterExperience();
 
-    // AudioEngine still gracefully runs timed on-screen subtitles when voice is muted
     window.setTimeout(() => {
       audioEngine.speak(
         WELCOME_VOICE.text,
@@ -86,122 +77,53 @@ export function IntroSplash() {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-between overflow-y-auto px-4 py-7 sm:px-8 sm:py-10 transition-opacity duration-500 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center px-6 transition-opacity duration-500 ${
         exiting ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
       style={{
         background:
-          'radial-gradient(ellipse 75% 65% at 50% 45%, rgba(6, 10, 22, 0.34) 0%, rgba(5, 8, 18, 0.78) 58%, rgba(3, 5, 11, 0.94) 100%)',
-        backdropFilter: 'blur(3px)',
-        WebkitBackdropFilter: 'blur(3px)',
+          'radial-gradient(ellipse 68% 60% at 50% 48%, rgba(5, 8, 18, 0.18) 0%, rgba(4, 7, 16, 0.56) 62%, rgba(3, 5, 11, 0.82) 100%)',
       }}
     >
-      {/* Subtle architectural corner telemetry markers */}
-      <div className="pointer-events-none fixed inset-5 sm:inset-8 border border-white/[0.06] rounded-3xl">
-        <div className="absolute -top-px left-10 right-10 h-px bg-gradient-to-r from-transparent via-cyan-400/45 to-transparent" />
-        <div className="absolute -bottom-px left-16 right-16 h-px bg-gradient-to-r from-transparent via-amber-400/35 to-transparent" />
-      </div>
-
-      {/* Top Edition Badge */}
-      <div className="relative z-10 flex flex-col items-center">
-        <div className="glass-pill inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[11px] sm:text-xs font-mono-tech tracking-[0.2em] text-cyan-200/95 uppercase shadow-[0_0_28px_rgba(34,211,238,0.18)]">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#22d3ee]" />
-          </span>
-          <span>PAKISTAN EDITION · AGE 18 → 28 · INTERACTIVE 3D</span>
+      <div className="relative flex max-w-2xl flex-col items-center text-center">
+        {/* Tiny glowing badge */}
+        <div className="glass-pill inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-[11px] font-mono-tech tracking-[0.22em] text-cyan-200/95 uppercase shadow-[0_0_24px_rgba(34,211,238,0.22)]">
+          <span className="h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_8px_#22d3ee]" />
+          <span>PAKISTAN EDITION · 3D</span>
         </div>
-      </div>
 
-      {/* Center Hero Block */}
-      <div className="relative z-10 my-auto flex max-w-3xl flex-col items-center text-center py-6">
-        {/* Soft ambient halo behind title */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-12 top-1/2 -z-10 h-56 -translate-y-1/2 rounded-full opacity-55 blur-3xl"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(34,211,238,0.22) 0%, rgba(168,85,247,0.14) 45%, rgba(245,158,11,0.12) 80%, transparent 100%)',
-          }}
-        />
-
-        <p className="mb-3 font-mono-tech text-[11px] sm:text-xs uppercase tracking-[0.34em] text-slate-300/80">
-          QUANTUM DESTINY SIMULATOR · 2026 → 2036
-        </p>
-
-        <h1 className="font-display text-4xl sm:text-6xl md:text-7xl font-bold leading-[0.98] tracking-[-0.03em] text-white drop-shadow-[0_10px_38px_rgba(0,0,0,0.75)]">
-          <span className="block text-white/95">MULTIVERSE</span>
-          <span className="mt-1 block bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent">
+        {/* Crisp Space Grotesk headline */}
+        <h1 className="mt-6 font-display text-5xl sm:text-6xl md:text-7xl font-bold leading-[0.96] tracking-[-0.035em] text-white drop-shadow-[0_12px_40px_rgba(0,0,0,0.8)]">
+          MULTIVERSE{' '}
+          <span className="block bg-gradient-to-r from-cyan-300 via-sky-200 to-amber-300 bg-clip-text text-transparent">
             OF YOUR 20s
           </span>
         </h1>
 
-        <p className="mt-5 max-w-xl text-sm sm:text-base md:text-lg leading-relaxed text-slate-200/90 font-normal">
-          One bedroom. Five irreversible paths. Real PKR math, voice narration,
-          load-shedding physics &amp; parallel universes.
+        {/* Single punchy Desi line */}
+        <p className="mt-4 max-w-md text-sm sm:text-base text-slate-200/90 drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]">
+          Age 18 to 28. Five futures. Real PKR math &amp; Desi chaos.
         </p>
 
-        {/* Subtle 5-Future Preview Chips */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
-          {CAREER_PATH_LIST.map((path) => (
-            <span
-              key={path.id}
-              className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-mono-tech text-slate-200/85"
-            >
-              <span
-                className="h-1.5 w-1.5 rounded-full"
-                style={{
-                  backgroundColor: path.accentColor,
-                  boxShadow: `0 0 8px ${path.accentColor}`,
-                }}
-              />
-              {path.shortName}
-            </span>
-          ))}
-        </div>
-
-        {/* Primary & Secondary CTA Buttons */}
-        <div className="mt-8 flex flex-col items-center gap-3.5 w-full sm:w-auto">
+        {/* Primary CTA + subtle muted link */}
+        <div className="mt-8 flex flex-col items-center gap-3">
           <button
             type="button"
             onClick={handleEnterWithAudio}
-            className="group relative inline-flex w-full sm:w-auto items-center justify-center gap-3 overflow-hidden rounded-2xl border border-cyan-300/50 bg-gradient-to-r from-cyan-500/90 via-sky-500/90 to-amber-400/90 px-8 py-4 text-sm sm:text-base font-display font-bold tracking-[0.06em] text-slate-950 shadow-[0_0_45px_rgba(34,211,238,0.42),0_16px_38px_rgba(0,0,0,0.65)] transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_65px_rgba(34,211,238,0.62),0_18px_45px_rgba(0,0,0,0.75)] active:scale-[0.99] cursor-pointer"
+            className="group relative inline-flex items-center justify-center gap-2.5 overflow-hidden rounded-full border border-cyan-300/60 bg-gradient-to-r from-cyan-400 via-sky-400 to-amber-300 px-7 py-3.5 text-xs sm:text-sm font-display font-bold tracking-[0.06em] text-slate-950 shadow-[0_0_40px_rgba(34,211,238,0.45),0_12px_32px_rgba(0,0,0,0.65)] transition-all duration-300 hover:scale-[1.03] hover:shadow-[0_0_60px_rgba(34,211,238,0.65)] active:scale-[0.99] cursor-pointer"
           >
-            {/* Specular sheen sweep */}
-            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-            <Volume2 className="h-5 w-5 shrink-0 stroke-[2.4]" />
-            <span>ENTER WITH VOICE &amp; 3D AUDIO</span>
-            <Sparkles className="h-4 w-4 shrink-0 stroke-[2.2]" />
+            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/45 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+            <Volume2 className="h-4 w-4 shrink-0 stroke-[2.5]" />
+            <span>ENTER WITH DESI VOICE &amp; AUDIO</span>
           </button>
 
           <button
             type="button"
-            onClick={handleEnterQuietly}
-            className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-slate-950/55 px-5 py-2 text-xs sm:text-sm font-medium text-slate-300 transition-all duration-200 hover:border-white/25 hover:bg-slate-900/75 hover:text-white cursor-pointer"
+            onClick={handleEnterMuted}
+            className="text-xs font-medium text-slate-300/75 underline-offset-4 transition-colors hover:text-white hover:underline cursor-pointer"
           >
-            <VolumeX className="h-3.5 w-3.5 text-slate-400" />
-            <span>Enter Quietly (Subtitles Only)</span>
+            Enter muted
           </button>
-        </div>
-      </div>
-
-      {/* Bottom Interactive Hint Pill */}
-      <div className="relative z-10">
-        <div className="glass-pill inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-full px-4 py-2 text-[11px] sm:text-xs text-slate-300/90">
-          <span className="inline-flex items-center gap-1.5">
-            <Mouse className="h-3.5 w-3.5 text-cyan-300" />
-            <span>Drag to orbit 3D room</span>
-          </span>
-          <span className="text-slate-600">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <Pointer className="h-3.5 w-3.5 text-amber-300" />
-            <span>Click objects inside the room</span>
-          </span>
-          <span className="text-slate-600">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <Sparkles className="h-3.5 w-3.5 text-purple-300" />
-            <span>Hover floating artifacts</span>
-          </span>
         </div>
       </div>
     </div>

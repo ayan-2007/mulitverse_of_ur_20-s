@@ -25,8 +25,8 @@ const ParallelViewportPane: React.FC<ViewportPaneProps> = ({ pathId, yearProgres
   return (
     <div className="relative h-full w-1/2 overflow-hidden">
       <Canvas
-        shadows
-        dpr={[1, 1.5]}
+        shadows={false}
+        dpr={[1, 1.25]}
         camera={{
           position: side === 'left' ? [5.95, 3.85, 5.95] : [5.85, 3.85, 6.05],
           fov: 38,
@@ -69,9 +69,9 @@ const ParallelViewportPane: React.FC<ViewportPaneProps> = ({ pathId, yearProgres
             maxPolarAngle={Math.PI * 0.48}
           />
 
-          <EffectComposer multisampling={2}>
-            <Bloom mipmapBlur luminanceThreshold={1.1} intensity={0.55} />
-            <Vignette darkness={0.42} offset={0.28} />
+          <EffectComposer multisampling={0}>
+            <Bloom mipmapBlur luminanceThreshold={1.15} intensity={0.48} />
+            <Vignette darkness={0.4} offset={0.28} />
           </EffectComposer>
         </Suspense>
       </Canvas>

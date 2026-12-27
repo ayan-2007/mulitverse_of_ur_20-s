@@ -166,7 +166,7 @@ function getLightingTarget(
 // Subtle Floating Ambient Dust Motes Inside Room Volume
 // ============================================================================
 
-const DUST_COUNT = 75;
+const DUST_COUNT = 38;
 
 const AmbientDustMotes: React.FC<{
   accentColor: string;
@@ -346,8 +346,8 @@ const DynamicLightingRig: React.FC<{
         color={target.keyColor}
         intensity={target.keyIntensity}
         castShadow={!compact}
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
         shadow-camera-near={1}
         shadow-camera-far={18}
         shadow-camera-left={-5.2}
@@ -576,15 +576,15 @@ export const MultiverseDiorama: React.FC<MultiverseDioramaProps> = ({ overrideSt
       {/* 5 Museum-Grade Sculpted Orbiting Decision Artifacts (Hub Mode Only) */}
       {!compact && <DecisionArtifacts visible={hubMode} interactive={interactive} />}
 
-      {/* Soft Architectural Floor Grounding Contact Shadows */}
+      {/* Soft Architectural Floor Grounding Contact Shadows (Baked 1 frame for silky 60fps!) */}
       <ContactShadows
         position={[0, 0.003, -0.15]}
-        opacity={isLoadShedding ? 0.25 : 0.48}
+        opacity={isLoadShedding ? 0.24 : 0.44}
         scale={9.2}
-        blur={2.15}
+        blur={2.1}
         far={3.6}
-        resolution={compact ? 256 : 512}
-        frames={compact ? 1 : Infinity}
+        resolution={256}
+        frames={1}
       />
 
       {/* Subtle Floating Atmospheric Dust Motes */}
@@ -782,7 +782,7 @@ export const MultiverseScene: React.FC = () => {
     <div className="relative h-full w-full select-none">
       <Canvas
         shadows
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         camera={{ position: [5.55, 3.65, 5.65], fov: 36, near: 0.1, far: 80 }}
         gl={{
           antialias: true,
@@ -800,9 +800,9 @@ export const MultiverseScene: React.FC = () => {
           <CameraRig />
           <TimelineTicker />
 
-          <EffectComposer multisampling={4}>
-            <Bloom mipmapBlur luminanceThreshold={1.08} intensity={0.62} />
-            <Vignette darkness={0.45} offset={0.28} />
+          <EffectComposer multisampling={0}>
+            <Bloom mipmapBlur luminanceThreshold={1.12} intensity={0.55} />
+            <Vignette darkness={0.42} offset={0.28} />
           </EffectComposer>
         </Suspense>
       </Canvas>
