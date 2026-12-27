@@ -1,0 +1,59 @@
+:root { --paper: #f6ead2; --amber: #ffbe6b; --shade: 0 1px 2px rgb(0 0 0 / .55), 0 2px 26px rgb(0 0 0 / .6); color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #050403; overflow: hidden; overscroll-behavior: none; }
+body { color: var(--paper); font: 400 1.0625rem/1.45 Alegreya, Georgia, serif; -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-shadow: var(--shade); touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 6px; border-radius: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* everything on screen breathes in and out; nothing pops */
+.layer { position: fixed; opacity: 0; visibility: hidden; transition: opacity 1.1s ease, visibility 0s 1.1s; }
+body[data-phase='title'] #title, body[data-phase='drive'] #hud, body[data-phase='end'] #hud, body[data-phase='broken'] #broken, body[data-ask='keep'] #keep, body[data-ask='meet'] #dawn { opacity: 1; visibility: visible; transition: opacity 1.6s ease .3s, visibility 0s; }
+
+#wait { position: fixed; inset: 0; display: grid; place-items: center; font: 700 2.2rem/2.4 'Noto Nastaliq Urdu', serif; color: #a98a5c; animation: breathe 2.4s ease-in-out infinite; transition: opacity .8s; pointer-events: none; }
+body[data-phase] #wait { opacity: 0; animation: none; }
+@keyframes breathe { 50% { opacity: .72; } }
+
+/* title: the whole screen is the ignition */
+#title { inset: 0; }
+#start::after { content: ''; position: fixed; inset: 0; } /* a tap anywhere starts it */
+.credits { position: absolute; left: max(5.5vw, env(safe-area-inset-left)); bottom: max(8vh, env(safe-area-inset-bottom)); display: grid; gap: .9rem; max-width: 23rem; }
+h1 { font: 400 clamp(3rem, 5.4vw, 4.8rem)/.86 Rakkas, serif; letter-spacing: -.012em; color: #fff1d6; text-shadow: 0 2px 50px rgb(40 14 0 / .55); }
+.credits p { font-size: clamp(1.08rem, 1.5vw, 1.3rem); line-height: 1.38; text-wrap: balance; text-shadow: var(--shade); }
+#start { justify-self: start; min-height: 48px; padding: 0; margin-top: .1rem; font-size: 1.35rem; color: var(--amber); animation: breathe 3.4s ease-in-out infinite; }
+
+/* words, like subtitles on film */
+.line { position: fixed; left: 50%; transform: translate(-50%, 6px); width: min(88vw, 38rem); text-align: center; text-wrap: balance; opacity: 0; transition: opacity .9s ease, transform 1.4s cubic-bezier(.2, .7, .2, 1); pointer-events: none; text-shadow: var(--shade); }
+.line.in { opacity: 1; transform: translate(-50%, 0); }
+#caption { bottom: 17vh; font-size: clamp(1.4rem, 2.5vw, 2.05rem); line-height: 1.26; }
+#caption.other { font-style: italic; color: #d9d3cb; font-size: clamp(1.2rem, 2vw, 1.6rem); } #caption.small { font-size: clamp(1.1rem, 1.7vw, 1.35rem); } #caption.ask { color: var(--amber); } #caption.verse { font-style: italic; }
+body[data-phase='end'] #caption { bottom: auto; top: 14vh; }
+#memory { top: 15.5vh; font-style: italic; font-size: clamp(1.1rem, 1.7vw, 1.4rem); color: #ffe3b4; }
+
+/* the turning ahead */
+#forks { inset: auto 0 max(6.5vh, env(safe-area-inset-bottom)) 0; display: flex; justify-content: space-between; padding: 0 max(4.5vw, 18px); pointer-events: none; transition-duration: .7s; }
+#forks.in { opacity: 1; visibility: visible; transition: opacity .7s; }
+#forks button { pointer-events: auto; min-height: 56px; max-width: 42vw; padding: .4rem 0; display: flex; align-items: center; gap: .8rem; font-size: clamp(1.15rem, 2.1vw, 1.7rem); line-height: 1.15; text-align: left; opacity: .5; transition: opacity .35s, color .35s; }
+#forks button.on { opacity: 1; color: var(--amber); } #forks button::before, #forks #goR::after { content: ''; flex: none; width: 1.5em; height: .7em; background: currentColor; clip-path: polygon(0 50%, 34% 0, 34% 40%, 100% 40%, 100% 60%, 34% 60%, 34% 100%); } #forks #goR { text-align: right; } #forks #goR::before { display: none; } #forks #goR::after { transform: scaleX(-1); }
+
+/* controls, only while a hand is near */
+#hud { inset: 0; pointer-events: none; } #hud > * { transition: opacity .8s; } body.idle #hud button { opacity: .22; } body.idle { cursor: none; }
+.age { position: absolute; left: max(4.5vw, 18px); top: max(4.2vh, env(safe-area-inset-top)); font: 400 clamp(2.2rem, 4vw, 3.2rem)/1 Rakkas, serif; text-shadow: var(--shade); font-variant-numeric: tabular-nums; }
+#place { position: absolute; left: calc(max(4.5vw, 18px) + clamp(3.3rem, 6vw, 4.8rem)); top: max(4.2vh, env(safe-area-inset-top)); max-width: min(17rem, calc(100vw - 13.5rem)); font-size: clamp(1.15rem, 1.6vw, 1.35rem); line-height: 1.2; text-shadow: var(--shade); opacity: 0; } #place.in { opacity: 1; }
+#place b { font-weight: 700; } #place span { font: 400 .82em/1 'Noto Nastaliq Urdu', serif; color: #e9d3a6; margin-inline-start: .35em; } #place i { display: block; margin-top: .3rem; font-size: 1rem; line-height: 1.25; color: #ffe3b4; opacity: 0; transition: opacity .9s; } #place.sung i { opacity: 1; } #place i::before { content: '♪ '; font-style: normal; }
+.tools { position: absolute; right: max(3.4vw, 8px); top: max(3vh, env(safe-area-inset-top)); display: flex; } #hud button { pointer-events: auto; width: 48px; height: 48px; display: grid; place-items: center; } #hud svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 6px rgb(0 0 0 / .7)); }
+#hud #horn { position: absolute; left: 50%; bottom: max(4.5vh, env(safe-area-inset-bottom)); margin-left: -32px; width: 64px; height: 64px; } #hud #horn svg { width: 34px; height: 34px; } #horn:active svg { transform: scale(.88); } body[data-ask='horn'] #hud #horn { color: var(--amber); opacity: 1; animation: breathe 1.5s ease-in-out infinite; } body[data-ask='keep'] #horn, body[data-ask='keep'] .age, body[data-ask='meet'] #horn { visibility: hidden; }
+.muted #mute .wave, #mute .x { display: none; } .muted #mute .x { display: block; } #pause .play, .paused #pause .bars { display: none; } .paused #pause .play { display: block; }
+body[data-phase='end'] :is(.age, #place) { opacity: 0; }
+#how { top: 15.5vh; font-size: 1.12rem; } #how .key { display: inline; } #how .touch { display: none; } @media (pointer: coarse) { #how .key { display: none; } #how .touch { display: inline; } }
+#dawn { right: max(5.5vw, 20px); bottom: max(12vh, env(safe-area-inset-bottom)); padding: .9rem 0; font-size: 1.15rem; color: var(--amber); min-height: 48px; }
+
+#keep { left: max(5.5vw, 20px); bottom: max(9vh, env(safe-area-inset-bottom)); width: min(23rem, calc(100vw - 40px)); display: grid; gap: 1.2rem; text-shadow: var(--shade); } #stat { font-size: clamp(1.3rem, 2vw, 1.6rem); line-height: 1.25; }
+#keep::before { content: ''; position: absolute; z-index: -1; inset: -6rem -8rem; background: radial-gradient(closest-side, rgb(10 6 12 / .62), transparent); }
+#keep label { display: grid; gap: .3rem; font-size: 1.02rem; color: #e2d4b8; } #keep input { font: 400 1.7rem/1.3 Rakkas, serif; color: #fff1d6; background: none; border: 0; border-bottom: 1px solid rgb(246 234 210 / .55); padding: .25rem 0 .35rem; width: 100%; outline: none; border-radius: 0; user-select: text; -webkit-user-select: text; } #keep input:focus { border-bottom: 2px solid var(--amber); padding-bottom: calc(.35rem - 1px); } #keep input::placeholder { color: rgb(246 234 210 / .62); }
+#keep div { display: flex; gap: 1.8rem; flex-wrap: wrap; } #keep button { min-height: 48px; padding: 0; font-size: 1.15rem; } #save { color: var(--amber); } #keep button:hover, #dawn:hover { text-decoration: underline; text-underline-offset: .35em; text-decoration-thickness: 1px; }
+#broken { inset: 0; display: grid; place-content: center; text-align: center; padding: 2rem; gap: .6rem; }
+@media (max-aspect-ratio: 17/20) { .credits, #keep { left: 24px; right: 24px; max-width: none; } #caption { bottom: 23vh; } #how, #memory { top: 14vh; } #forks { bottom: max(14vh, env(safe-area-inset-bottom)); } #dawn { right: 0; left: 0; bottom: max(5.5vh, env(safe-area-inset-bottom)); } }
+@media (max-height: 460px) { #how, #memory { top: 9vh; } .credits { gap: .4rem; } h1 { font-size: 3rem; } }
+@media (prefers-reduced-motion: reduce) { .line, .line.in { transform: translate(-50%, 0); } #start, #wait, #horn { animation: none !important; } }
