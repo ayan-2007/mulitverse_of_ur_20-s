@@ -30,7 +30,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
     riskLabel: 'BRUTAL GRIND • MAXIMUM PHUPPO APPROVAL',
     introVoice: {
       persona: 'parent',
-      text: 'MashAllah! Hamara bacha doctor banega! Ab dekhna pooray khandaan mein kaise izzat hoti hai.',
+      text: 'Mashallah! Hamara beta doctor ban raha hai — Abu ki chest proud se phool gayi, aur Phuppo ka BP aaj se bilkul normal!',
     },
     parentReaction:
       'Abba already told the entire mohalla before the MDCAT merit list even finished loading.',
@@ -55,7 +55,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'fsc_notes',
         voiceLine: {
           persona: 'parent',
-          text: 'Ninety-two percent in FSc and you are still touching your phone? Open Biology Chapter Four right now, beta.',
+          text: 'Ninety-two percent FSc aur abhi bhi phone haath mein? Bhai, MDCAT sar pe hai — Biology kholo, tension na le, bas ratta lagao!',
         },
       },
       {
@@ -97,7 +97,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'ecg_monitor',
         voiceLine: {
           persona: 'narrator',
-          text: 'Age twenty. Your textbooks cost more than a motorcycle, and your batchmates resemble sleep-deprived Victorian ghosts.',
+          text: 'Age twenty yaar — kitaabein Honda seventy se zyada mehngi hain, aur poora hostel double-patti chai aur duaon pe zinda hai.',
         },
       },
       {
@@ -139,7 +139,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'ecg_monitor',
         voiceLine: {
           persona: 'future_you',
-          text: 'Hang in there. I know the generator died and you are reading First Aid in July heat, but the compound interest is coming.',
+          text: 'Tension na le jaani. July ki garmi mein UPS pe First Aid parhna brutal hai, par bharosa rakh — sabar ka phal zabardast aanay wala hai.',
         },
       },
       {
@@ -181,7 +181,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'visa_tracker',
         voiceLine: {
           persona: 'narrator',
-          text: 'While your college batchmates finance brand-new sedans, you are wiring nine hundred dollars for a question bank in trembling rupees.',
+          text: 'Ustad, tumharay school dost nayi Civic nikalwa rahay hain, aur tum kaamptay haathon se dollar mein USMLE fees bhar rahay ho.',
         },
       },
       {
@@ -223,7 +223,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'ecg_monitor',
         voiceLine: {
           persona: 'parent',
-          text: 'Alhamdulillah! Hamara doctor America chala gaya! Phuppo ko abhi video call milao!',
+          text: 'Mashallah, Match ho gaya! Hamara doctor America ja raha hai — jaldi gulab jamun mangwao aur Phuppo ko video call milao!',
         },
       },
       {
@@ -265,7 +265,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'mrr_rocket',
         voiceLine: {
           persona: 'future_you',
-          text: 'Every skipped shaadi, every 3 AM ward shift—it all counted. Take a slow breath, Doctor. You actually pulled it off.',
+          text: 'Har miss hui shaadi, har night ward duty vasool ho gayi bhai. Gehri saans lo Doctor sahab — zabardast kar dikhaya!',
         },
       },
     ],
@@ -284,7 +284,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
     riskLabel: 'HIGH LEVERAGE • GOD-TIER ARBITRAGE',
     introVoice: {
       persona: 'narrator',
-      text: 'Computer Science. Relatives think you repair Wi-Fi routers—right until your Payoneer account buys a brand-new sedan in cash.',
+      text: 'Computer Science ustad! Rishtedaar samajhtay hain tum Wi-Fi router theek kartay ho — jab tak dollar cash se DHA plot nahi nikal aata.',
     },
     parentReaction:
       'Beta, computer acha hai, magar sarkari naukri ya doctor ka apna hi roab hota hai.',
@@ -309,7 +309,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'code_ide',
         voiceLine: {
           persona: 'narrator',
-          text: 'Welcome to Computer Science. Your GPA is about to fall faster than PTCL broadband during light drizzle.',
+          text: 'Welcome to CS jaani! Tumhara GPA barish mein PTCL internet se bhi tez girnay wala hai — chai rakh lo, scene on hai!',
         },
       },
       {
@@ -351,7 +351,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'code_ide',
         voiceLine: {
           persona: 'parent',
-          text: 'Subah gyarah bajay uthte ho aur saari raat neeli screen pe kya type karte rehte ho? Aankhein kharab ho jayengi!',
+          text: 'Beta, subah gyarah bajay uthtay ho aur saari raat laptop pe kya khat-khat kartay ho? Abu pooch rahay hain yeh job hai ya hacking?',
         },
       },
       {
@@ -393,7 +393,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'linkedin_envy',
         voiceLine: {
           persona: 'narrator',
-          text: 'Age twenty-two. Five lakh a month wearing slippers in your bedroom. You just discovered geo-arbitrage.',
+          text: 'Wah bhai! Age twenty-two, chappal pehan ke kamray se paanch lakh mahina — yeh hota hai asli Pakistani dollar scene!',
         },
       },
       {
@@ -435,7 +435,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'code_ide',
         voiceLine: {
           persona: 'future_you',
-          text: 'Stop comparing yourself to LinkedIn influencers. You are earning Silicon Valley rates with zero San Francisco rent.',
+          text: 'LinkedIn walon ki tension na le yaar. Silicon Valley ke dollars aa rahay hain, aur Ammi ke haath ki biryani bhi free — scene zabardast hai.',
         },
       },
       {
@@ -477,7 +477,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'code_ide',
         voiceLine: {
           persona: 'parent',
-          text: 'Mera beta Principal Architect hai—haan wahi jo America ki tech company ghar baithe chala raha hai!',
+          text: 'Mashallah, mera beta America ki tech company ghar baithay chala raha hai! Haan Phuppo, DHA plot bhi cash pe le liya.',
         },
       },
       {
@@ -519,7 +519,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'mrr_rocket',
         voiceLine: {
           persona: 'future_you',
-          text: 'Nine crore before thirty without ever losing access to Ammi’s chai. Honestly? You won the simulation.',
+          text: 'Nau crore before thirty aur shaam ko garma-garam doodh patti bhi saath. Sachi jaani, tum ne zindagi ka cheat code maar liya!',
         },
       },
     ],
@@ -538,7 +538,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
     riskLabel: 'HEAVY EARLY DEBT • GLOBAL FREEDOM',
     introVoice: {
       persona: 'narrator',
-      text: 'One-way ticket out of Allama Iqbal International. Two suitcases of Shan masalas, one tearful prayer from Ammi, and minus four degrees.',
+      text: 'One-way flight from Lahore bhai! Do bag Shan masalay, Ammi ki duain, Abu ki savings, aur bahir minus four degrees — scene on hai.',
     },
     parentReaction:
       'Chala ja beta, yahan kuch nahi rakha... bas har roz WhatsApp video call zaroor karna.',
@@ -563,7 +563,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'visa_tracker',
         voiceLine: {
           persona: 'narrator',
-          text: 'Step one of emigrating: battling an embassy appointment website engineered to crash every time you feel hope.',
+          text: 'Bahir jaanay ka pehla imtihaan yaar: raat teen bajay chai pi ke embassy appointment refresh karna — tension na le, slot mil jaye gi!',
         },
       },
       {
@@ -605,7 +605,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'visa_tracker',
         voiceLine: {
           persona: 'parent',
-          text: 'Beta, khana theek se kha rahe ho? Video call mein bahut patle lag rahe ho—thanda mat khana!',
+          text: 'Haye beta, video call pe kitnay kamzor lag rahay ho! Baraf mein bike chalatay ho, garam khana khao aur jacket pehno jaani!',
         },
       },
       {
@@ -647,7 +647,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'linkedin_envy',
         voiceLine: {
           persona: 'narrator',
-          text: 'Age twenty-two. Foreign degree unlocked, minus eighty-two lakh net worth, and a Graduate Visa clock ticking like a movie bomb.',
+          text: 'Age twenty-two ustad — foreign degree haath mein, Abu ka qarza sar pe, aur visa clock tik-tik chal rahi hai. Himmat rakh bhai!',
         },
       },
       {
@@ -689,7 +689,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'visa_tracker',
         voiceLine: {
           persona: 'future_you',
-          text: 'Walking back through Lahore airport arrivals after surviving four freezing winters hits a part of the soul nothing else can.',
+          text: 'Chaar sardiyaan jhel kar jab Lahore airport se bahir niklo ge na yaar, woh sukoon kisi bank balance mein nahi milta.',
         },
       },
       {
@@ -731,7 +731,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'visa_tracker',
         voiceLine: {
           persona: 'parent',
-          text: 'Dekho beta kitna saaf mulk hai! Har gaari zebra crossing pe khud ruk jaati hai—MashAllah!',
+          text: 'Mashallah beta, kitna saaf mulk hai! Abu har traffic signal ki video bana rahay hain — keh rahay hain Phuppo ko dikhani hai!',
         },
       },
       {
@@ -773,7 +773,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'visa_tracker',
         voiceLine: {
           persona: 'future_you',
-          text: 'Seven winters, one frozen bicycle, and four hundred rejections—all for this little passport. Worth every single mile.',
+          text: 'Saath sardiyaan, thandi cycle, aur chaar sau rejections — sab iss blue passport ke liye thay jaani. Zabardast kar dikhaya!',
         },
       },
     ],
@@ -792,7 +792,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
     riskLabel: '1.8% PASS ODDS • SOVEREIGN PRESTIGE',
     introVoice: {
       persona: 'parent',
-      text: 'CSP officer ban jao beta! Pooray khandaan ka naam roshan ho jayega. Dawn akhbar aaj se shuru karo!',
+      text: 'CSP officer ban jao beta! Pooray khandaan ka seena chaudaa ho jaye ga — aaj se Dawn akhbaar aur chai, bas yahi scene on hai!',
     },
     parentReaction:
       'Abba already calls you "AC Sahib" whenever you walk into the drawing room.',
@@ -817,7 +817,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'dawn_news',
         voiceLine: {
           persona: 'narrator',
-          text: 'Age eighteen. You just bought a fountain pen and subscribed to Dawn. Your entire personality for the next five years is now Geopolitics.',
+          text: 'Age eighteen bhai! Fountain pen aur Dawn akhbaar aa gaya — ab paanch saal tak dining table pe sirf geopolitics aur IMF chalay ga.',
         },
       },
       {
@@ -859,7 +859,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'dawn_news',
         voiceLine: {
           persona: 'parent',
-          text: 'Rana sahib ka beta PAS mein allocate ho gaya hai! Tum bhi ab roz barah ghante parhai shuru karo.',
+          text: 'Dekho, Rana sahab ka beta PAS mein lag gaya! Phuppo pooch rahi thi tumhari tayari kaisi hai — roz barah ghantay parho beta!',
         },
       },
       {
@@ -901,7 +901,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'dawn_news',
         voiceLine: {
           persona: 'narrator',
-          text: 'Thirty-nine out of forty in English Essay. Eleven papers cleared, one mark short. Welcome to the cruelest boss fight in Pakistan.',
+          text: 'Uff yaar, Essay mein thirty-nine out of forty! Gyaarah paper pass, bas ek number se reh gaye — bhai tension na le, agli baar phorr dein ge.',
         },
       },
       {
@@ -943,7 +943,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'dawn_news',
         voiceLine: {
           persona: 'parent',
-          text: 'Alhamdulillah! AC ban gaya mera sher! Pooray mohallay mein mithai bhejo aaj!',
+          text: 'Mashallah! Mera sher AC sahab ban gaya! Abu pooray mohallay mein mithai baant rahay hain — zabardast izzat ho gayi aaj!',
         },
       },
       {
@@ -985,7 +985,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'dawn_news',
         voiceLine: {
           persona: 'future_you',
-          text: 'Keep your signature clean. Every officer gets tested by one crooked file—sleeping peacefully at night beats every perk.',
+          text: 'Apna sign hamesha saaf rakhna ustad. Har afsar ka ek imtihaan aata hai — raat ki sukoon bhari neend har sarkari protocol se bari hai.',
         },
       },
       {
@@ -1027,7 +1027,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'dawn_news',
         voiceLine: {
           persona: 'future_you',
-          text: 'Your tech friends make six times your salary—and still call you first whenever life gets complicated. Carry the crest with grace.',
+          text: 'Tumharay tech dost chhay guna zyada kamatay hain jaani — par phir bhi mushkil parray toh pehla phone tumhein kartay hain. Shaan se chalna!',
         },
       },
     ],
@@ -1046,7 +1046,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
     riskLabel: 'EXTREME VOLATILITY • INFINITE CEILING',
     introVoice: {
       persona: 'narrator',
-      text: 'You turned down safety to launch a company from a UPS-powered bedroom. Either you become a legend, or a warning story at Eid dinners.',
+      text: 'Wah ustad, UPS walay kamray se startup khol liya! Ya toh zabardast legend bano ge, ya Eid dawat pe Phuppo ki cautionary tale!',
     },
     parentReaction:
       'Startup? Beta yeh "bijness" kab tak chalega? Kam az kam koi safe degree toh pakki kar lo!',
@@ -1071,7 +1071,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'mrr_rocket',
         voiceLine: {
           persona: 'narrator',
-          text: 'Fourteen customers, nine related to you by blood, and you already updated your bio to Founder and Chief Executive. Iconic.',
+          text: 'Chaudah customer bhai, un mein se nau apnay cousins hain — aur LinkedIn pe Founder aur CEO likh diya. Full Desi confidence, scene on hai!',
         },
       },
       {
@@ -1113,7 +1113,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'code_ide',
         voiceLine: {
           persona: 'parent',
-          text: 'Maine kaha tha na yeh sab khayali pulao hai! Abhi bhi waqt hai, koi dhang ki naukri kar lo!',
+          text: 'Abu keh rahay hain yeh startup-shartup chhoro! Dhang ki naukri pakro beta, warna Phuppo kya kahegi?',
         },
       },
       {
@@ -1155,7 +1155,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'mrr_rocket',
         voiceLine: {
           persona: 'narrator',
-          text: 'Number two on Product Hunt. Foreign credit cards are hitting your Stripe dashboard while you Google how Delaware C-Corps work.',
+          text: 'Oye hero, Product Hunt number two! Raat teen bajay chai ke saath Stripe pe dollars gir rahay hain — asli zabardast scene ban gaya!',
         },
       },
       {
@@ -1197,7 +1197,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'linkedin_envy',
         voiceLine: {
           persona: 'future_you',
-          text: 'Every real founder meets the four-month runway monster. Do not flinch in the trough—the pivot is two weeks away from clicking.',
+          text: 'Tension na le jaani, chaar mahinay ka runway har founder ko darata hai. Bas datay raho bhai — do haftay mein game palatnay wali hai.',
         },
       },
       {
@@ -1239,7 +1239,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'mrr_rocket',
         voiceLine: {
           persona: 'parent',
-          text: 'Dekho bhai! Hamara bacha TechCrunch mein aaya hai—America walon ne iski company mein crore’on invest kiye hain!',
+          text: 'Mashallah! Hamara bacha TechCrunch pe aa gaya — goron ne crore-on laga diye! Abu sab WhatsApp groups mein forward kar rahay hain!',
         },
       },
       {
@@ -1281,7 +1281,7 @@ export const CAREER_PATHS: Record<CareerPathId, CareerPathConfig> = {
         laptopMode: 'mrr_rocket',
         voiceLine: {
           persona: 'future_you',
-          text: 'They laughed when you said you would build a world-class company out of Lahore. Look at the skyline now.',
+          text: 'Jab kaha tha Lahore se global company banayein ge toh sab hansay thay yaar. Ab dekh lo ustad — DHA plot kya, poora floor apna hai!',
         },
       },
     ],

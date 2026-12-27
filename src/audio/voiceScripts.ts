@@ -14,48 +14,48 @@ export type ChaosEventKey =
   | 'endingUnlock';
 
 export const SPEAKER_LABELS: Record<VoicePersona, string> = {
-  narrator: 'MULTIVERSE NARRATOR',
-  parent: 'ABU / PHUPPO RADAR',
-  future_you: 'YOU (AGE 28)',
-  system: 'QUANTUM OS',
+  narrator: 'DESI NARRATOR · USTAD',
+  parent: 'ABU & PHUPPO RADAR',
+  future_you: 'FUTURE YOU (AGE 28)',
+  system: 'QUANTUM CHAI OS',
 };
 
 export const WELCOME_VOICE: VoiceCue = {
   persona: 'narrator',
-  text: 'Age eighteen. Warm Pakistani dusk. The ceiling fan is rattling, your result card just dropped, and five parallel futures are hovering over your desk. Touch an artifact — because the multiverse of your twenties begins tonight.',
+  text: 'Oye hero! Welcome to age eighteen, twenty twenty-six. Pak Fan chal raha hai, chai garam hai, aur pooray khandaan ki nazrein tum pe hain. Touch one floating artifact jaani — let us see what happens to your twenties!',
 };
 
 export const ARTIFACT_HOVER_LINES: Record<CareerPathId, string> = {
-  mbbs: 'The Stethoscope. Five years of anatomy, instant rishta prestige, and forgetting what eight hours of sleep feels like.',
+  mbbs: 'Mashallah, Doctor sahab! Abu khush, Phuppo khush, shaadi rishtay line mein — bas tumhari neend aur jawani, Allah hafiz.',
   cs_remote:
-    'The Mechanical Keyboard. Earn in dollars from your bedroom while your relatives still assume you repair printers.',
+    'Wah ustad, coding aur dollaron ka scene on hai! Raat teen bajay chai, LeetCode, aur rishtedaar still asking you to fix their Wi-Fi.',
   abroad:
-    'The Boarding Pass. European snow, spotless trains, part-time shifts, and replaying Ammi’s voice notes at midnight.',
-  css: 'The Brass Fountain Pen. Twelve brutal exams, Dawn newspaper at sunrise, and one signature away from Deputy Commissioner.',
+    'Haye, green passport aur Europe ka khwaab! Abu ka plot bikk raha hai ya Germany free scholarship? Snow mein bike chalani parray gi boss.',
+  css: 'Uff, CSS officer ban’nay ka shauq! Dawn akhbaar ke pahar, do percent pass rate, aur teen saal kamray mein full underground.',
   startup:
-    'The Glowing Prototype. Zero guaranteed salary, pitch decks at three A.M., and one wild shot at Pakistan’s next unicorn.',
+    'Aray wah, Mark Zuckerberg of Gulberg! Zero guaranteed salary, full jugaad — Abu ko mat batana warna chappal seedha router pe lagay gi.',
 };
 
 export const AUNTY_ROASTS: string[] = [
-  'Age {age}, earning {income}, and sanity at {sanity} percent? Beta, your cousin Bilal already bought a Honda Civic in Mississauga.',
-  'Mashallah, {income} a month at age {age} — wait, is that before or after paying K-Electric and hosting three dawat dinners?',
-  'Family approval is sitting at {approval} percent. Phuppo just muted your WhatsApp status and forwarded a rishta from DHA Phase 6.',
-  'Only {sanity} percent sanity left at age {age}? Log kya kahenge? Take two Panadol, drink doodh patti, and post a motivational thread on LinkedIn.',
-  'At age {age}, your uncle had a one-kanal plot, a pension, and zero hobbies. You have {income} a month and existential dread.',
-  'Approval at {approval} percent? Good news: Ammi still packs parathas. Bad news: she is quietly checking doctors in the family group.',
-  'Wait — {income} a month and {sanity} percent mental battery? Honestly, for someone running purely on chai and vibes at age {age}, that is impressive.',
-  'Beta, age {age} is peak rishta season. With {approval} percent approval, even the shaadi aunty asked for a notarized salary slip.',
-  'Across fourteen million Pakistani timelines at age {age}, {income} per month with {sanity} percent sanity is statistically brave and clinically reckless.',
-  'Abu looked at your {income} statement, sighed in fluent Urdu, and asked why you did not just sit for CSS like a normal person.',
-  'Dark circles visible from space, sanity at {sanity} percent, age {age} — yet you still tell everyone on Instagram that you are locked in.',
-  'With {approval} percent family approval and {income} coming in, Phuppo is conflicted between giving you nazar and asking you for an iPhone from abroad.',
+  'Haye Allah, age {age}, earning {income}, aur sanity sirf {sanity} percent? Beta, tumharay mamu ka beta Bilal already bought a Civic in Canada!',
+  'Mashallah, {income} per month at age {age}! Lekin beta, bijli ka bill aur teen dawat dinners ke baad kitna bachta hai?',
+  'Family approval sirf {approval} percent? Phuppo ne tumhara WhatsApp status mute kar ke DHA Phase six se doctor rishta forward kar diya hai.',
+  'Oye jaani, sirf {sanity} percent sanity bachi hai at age {age}? Do Panadol khao, kadak doodh patti piyo, aur LinkedIn pe likh do: humbled and thrilled.',
+  'Tumhari age {age} pe tumharay abu ke paas ek kanal ka plot tha! Tumharay paas {income} mahina aur raat teen bajay ki overthinking hai.',
+  'Approval {approval} percent? Good news: Ammi still makes anda paratha. Bad news: she is quietly praying you become a government officer.',
+  'Yaar honestly, {income} a month with {sanity} percent dimaag left at age {age} — sirf chai aur duaon pe chal raha hai yeh banda, zabardast!',
+  'Beta age {age} is peak rishta season! With {approval} percent family approval, even rishta aunty wants your six-month bank statement.',
+  'Chaudah million Pakistani timelines dekhi hain ustad — age {age} pe {income} aur {sanity} percent sanity, full filmy aur thora sa pagal scene hai.',
+  'Abu ne tumhari {income} ki slip dekhi, lambi saans li, aur poocha: beta, tum ne normal bachon ki tarah CSS kyun nahi diya?',
+  'Aankhon ke neechay dark circles space se nazar aa rahay hain, sanity {sanity} percent — phir bhi Instagram story pe likha hai: locked in bhai.',
+  'Mashallah, {income} aa raha hai aur approval {approval} percent! Phuppo confused hai ke nazar lagaye ya bahir se iPhone mangwaye.',
 ];
 
 const AUNTY_ROAST_PERSONAS: VoicePersona[] = [
   'parent',
   'parent',
   'parent',
-  'parent',
+  'narrator',
   'parent',
   'parent',
   'narrator',
@@ -67,11 +67,11 @@ const AUNTY_ROAST_PERSONAS: VoicePersona[] = [
 ];
 
 const PATH_ROAST_KICKERS: Record<CareerPathId, string> = {
-  mbbs: ' Also, check your uncle’s blood pressure before dinner, doctor sahib.',
-  cs_remote: ' And please fix the Wi-Fi router since you work on computers.',
-  abroad: ' Do not forget to bring Toblerone and Swiss watches when you visit.',
-  css: ' At least everyone at the wedding will call you Officer Sahib.',
-  startup: ' Still, nobody at the dining table understands what SaaS actually means.',
+  mbbs: ' Achha doctor sahab, khanay se pehlay chacha ka BP bhi check kar dena.',
+  cs_remote: ' Aur haan beta, computer walay ho na, zara printer theek kar do.',
+  abroad: ' Wapis aatay huay duty-free se Toblerone aur perfume zaroor lana!',
+  css: ' Chalo shaadi mein sab AC sahab bol ke salaam toh karein ge.',
+  startup: ' Par dining table pe aaj tak kisi ko samajh nahi aayi ke SaaS hota kya hai.',
 };
 
 export function formatIncomeForSpeech(monthlyIncomePKR: number): string {
@@ -104,7 +104,6 @@ export function getDynamicRoast(
   if (typeof index === 'number' && Number.isFinite(index)) {
     chosenIndex = ((Math.floor(index) % total) + total) % total;
   } else {
-    // Pick contextually resonant roast indices first, with natural variety
     const candidateIndices: number[] = [];
     if (stats.familyApproval < 55) candidateIndices.push(2, 5, 7, 9);
     if (stats.sanity < 45) candidateIndices.push(3, 6, 8, 10);
@@ -128,8 +127,7 @@ export function getDynamicRoast(
     .replace(/\{approval\}/g, approvalStr)
     .replace(/\{age\}/g, ageStr);
 
-  // Add a sharp path-specific kicker on every third roast for extra flavor
-  if (pathId && chosenIndex % 3 === 0) {
+  if (pathId && chosenIndex % 2 === 0) {
     text += PATH_ROAST_KICKERS[pathId];
   }
 
@@ -139,27 +137,27 @@ export function getDynamicRoast(
 export const CHAOS_LINES: Record<ChaosEventKey, VoiceCue> = {
   loadShedding: {
     persona: 'parent',
-    text: 'Light chali gayi! Switch off the AC, pray the UPS battery survives, and save your work before the router dies.',
+    text: 'Lo jee! Light chali gayi! AC band karo, UPS check karo, aur laptop save karo warna sara kaam zaya!',
   },
   powerRestored: {
-    persona: 'system',
-    text: 'Grid voltage stabilized. Stabilizer click confirmed. Ceiling fan returning to normal Pakistani turbulence.',
+    persona: 'narrator',
+    text: 'Oye light aa gayi! Pooray mohallay mein khushi ki lehar. Stabilizer ne click mara — scene phir se on hai!',
   },
   fanOverclock: {
-    persona: 'system',
-    text: 'Warning: Pak Fan regulator breached level ninety-nine. Ceiling turbine approaching Mach one. Hold onto your F.Sc notes.',
+    persona: 'narrator',
+    text: 'Oye bas kar yaar! Pak Fan regulator level ninety-nine pe chala gaya! Chhat urr jaye gi, yeh helicopter ban chuka hai!',
   },
   chaiSip: {
     persona: 'narrator',
-    text: 'Emergency doodh patti deployed. Cardamom levels optimal. Sanity temporarily restored by sheer caffeine and nostalgia.',
+    text: 'Aaaah... kadak doodh patti seedha rooh mein utar gayi. Tension kam hui, zindagi phir track pe aa gayi ustad.',
   },
   parallelMode: {
-    persona: 'system',
-    text: 'Quantum split engaged. Comparing two parallel versions of your twenties side by side. Brace for severe FOMO.',
+    persona: 'narrator',
+    text: 'Do parallel zindagiyan saamnay aa gayin! Abu ki choice versus tumhara apna raasta — ab khud dekh lo asli hisaab.',
   },
   endingUnlock: {
     persona: 'future_you',
-    text: 'Age twenty-eight. Look back at that glowing desk from ten years ago. Every chaotic turn brought us right here.',
+    text: 'Age twenty-eight aa gayi jaani. Peeche murr ke dekho uss eighteen saal ke kamray ko — itni tension li thi, phir bhi hum yahan pohanch gaye.',
   },
 };
 
@@ -168,50 +166,50 @@ export const CHAOS_LINE_VARIANTS: Record<ChaosEventKey, VoiceCue[]> = {
     CHAOS_LINES.loadShedding,
     {
       persona: 'narrator',
-      text: 'Blackout protocol active. Just the fifty-hertz UPS hum, a glowing laptop screen, and pure determination.',
+      text: 'WAPDA strikes again bhai! Sirf UPS ki bhin-bhin, flashlight, aur Pakistani sabar bacha hai.',
     },
     {
       persona: 'parent',
-      text: 'K-Electric struck again! Somebody check the inverter water before the fan stops completely.',
+      text: 'Haye K-Electric! Beta inverter ka paani check kiya tha? Fan band honay wala hai!',
     },
   ],
   powerRestored: [
     CHAOS_LINES.powerRestored,
     {
       persona: 'narrator',
-      text: 'Light aa gayi! Collective cheer across the mohalla. The multiverse resumes in full voltage.',
+      text: 'Shukar Alhamdulillah, bijli wapis aa gayi! AC phir se chala do hero.',
     },
   ],
   fanOverclock: [
     CHAOS_LINES.fanOverclock,
     {
-      persona: 'narrator',
-      text: 'Maximum fan velocity achieved. Your ceiling is now a Boeing seven-forty-seven preparing for takeoff.',
+      persona: 'parent',
+      text: 'Beta regulator torr diya kya?! Poora kamra toofan ban gaya hai, notes urr rahay hain!',
     },
   ],
   chaiSip: [
     CHAOS_LINES.chaiSip,
     {
       persona: 'future_you',
-      text: 'Honestly, half our biggest breakthroughs happened at two A.M. over a chipped cup of kadak chai.',
+      text: 'Sachi bataon? Hamaray aadhay baray faislay raat do bajay isi chai ke cup pe huay thay.',
     },
     {
       persona: 'parent',
-      text: 'Another cup of chai at this hour? Fine, make one for me too — less sugar, extra patti.',
+      text: 'Iss waqt phir chai?! Chalo meray liye bhi bana do — kam cheeni, tez patti!',
     },
   ],
   parallelMode: [
     CHAOS_LINES.parallelMode,
     {
       persona: 'narrator',
-      text: 'Two roads diverged in a humid Pakistani bedroom. Now you get to stare at both timelines at once.',
+      text: 'Parallel universe khul gaya boss! Ab compare karo ke konsa raasta zyada sukoon aur paisa deta hai.',
     },
   ],
   endingUnlock: [
     CHAOS_LINES.endingUnlock,
     {
       persona: 'narrator',
-      text: 'Timeline complete. Ten years compressed into one unforgettable portrait of who you became.',
+      text: 'Das saal pooray huay hero! Lo dekho apna twenty thirty-six ka asli multiverse result card.',
     },
   ],
 };

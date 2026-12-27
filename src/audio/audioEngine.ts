@@ -85,61 +85,75 @@ const THEME_PAD_PRESETS: Record<RoomTheme, ThemePadPreset> = {
 
 const PERSONA_PROFILES: Record<VoicePersona, PersonaVoiceProfile> = {
   narrator: {
-    rate: 0.94,
-    pitch: 0.87,
+    rate: 1.02,
+    pitch: 0.94,
     volume: 1.0,
     preferredNames: [
+      'Microsoft Prabhat Online',
+      'Microsoft Ravi',
+      'Prabhat',
+      'Ravi',
+      'Rishi',
+      'Google English (India)',
+      'en-IN',
+      'en-PK',
+      'Microsoft Neerja Online',
+      'Neerja',
+      'Heera',
+      'Veena',
       'Microsoft Ryan Online',
-      'Microsoft Guy Online',
-      'Microsoft Christopher Online',
       'Google UK English Male',
       'Daniel',
-      'Rishi',
-      'Microsoft George',
-      'Google US English',
     ],
   },
   parent: {
-    rate: 1.08,
-    pitch: 1.14,
+    rate: 1.12,
+    pitch: 1.12,
     volume: 1.0,
     preferredNames: [
       'Microsoft Neerja Online',
-      'Microsoft Sonia Online',
-      'Microsoft Aria Online',
-      'Google UK English Female',
+      'Microsoft Heera',
+      'Neerja',
+      'Heera',
       'Veena',
-      'Samantha',
-      'Microsoft Zira',
-      'Moira',
+      'Google English (India)',
+      'Microsoft Swara Online',
+      'Prabhat',
+      'Ravi',
+      'Rishi',
+      'Microsoft Sonia Online',
+      'Google UK English Female',
     ],
   },
   future_you: {
-    rate: 0.92,
-    pitch: 0.96,
-    volume: 0.97,
+    rate: 0.96,
+    pitch: 0.9,
+    volume: 0.98,
     preferredNames: [
+      'Microsoft Prabhat Online',
+      'Rishi',
+      'Microsoft Ravi',
+      'Prabhat',
+      'Ravi',
+      'Microsoft Neerja Online',
+      'Veena',
       'Microsoft Andrew Online',
-      'Microsoft Brian Online',
-      'Microsoft Jenny Online',
-      'Google US English',
-      'Ava',
-      'Alex',
       'Daniel',
-      'Samantha',
+      'Google US English',
     ],
   },
   system: {
     rate: 1.06,
-    pitch: 1.03,
+    pitch: 1.02,
     volume: 0.95,
     preferredNames: [
+      'Microsoft Neerja Online',
+      'Microsoft Prabhat Online',
+      'Microsoft Heera',
+      'Veena',
       'Microsoft Aria Online',
-      'Microsoft Michelle Online',
       'Google US English',
       'Samantha',
-      'Microsoft Zira',
-      'Karen',
     ],
   },
 };
@@ -291,8 +305,14 @@ export class AudioEngine {
     isLoadShedding: false,
   };
 
-  // Speech synthesis state
+  // Speech synthesis & Studio Pakistani Urdu Neural Clip state
   private voices: SpeechSynthesisVoice[] = [];
+  private manualVoiceIndex = -1; // -1 = Studio Urdu Neural (ur-PK Asad & Uzma)
+  private urduNeuralEnabled = true;
+  private urduBufferCache: Map<string, AudioBuffer> = new Map();
+  private activeVoiceSource: AudioBufferSourceNode | null = null;
+  private activeVoiceHtmlAudio: HTMLAudioElement | null = null;
+  private roastClipCursor = 0;
   private speechToken = 0;
   private subtitleCounter = 0;
   private speakingActive = false;
@@ -822,22 +842,320 @@ export class AudioEngine {
   // MULTI-PERSONA VOICE SYNTHESIS (Web Speech API + Companion Web Audio)
   // ====================================================================
 
+  private getDesiRankedVoices(): SpeechSynthesisVoice[] {
+    if (this.voices.length === 0) {
+      this.refreshVoices();
+    }
+    const pool = this.voices.filter((v) => {
+      const lang = v.lang.toLowerCase();
+      return (
+        lang.startsWith('en') ||
+        lang.startsWith('ur') ||
+        lang.startsWith('hi')
+      );
+    });
+    const list = pool.length > 0 ? [...pool] : [...this.voices];
+    return list.sort((a, b) => this.scoreDesiVoice(b, 'narrator') - this.scoreDesiVoice(a, 'narrator'));
+  }
+
+  private scoreDesiVoice(v: SpeechSynthesisVoice, persona: VoicePersona): number {
+    let score = 0;
+    const name = v.name.toLowerCase();
+    const lang = v.lang.toLowerCase();
+
+    // Strongest boost for authentic South Asian / Desi English accents
+    if (lang === 'en-pk' || lang.startsWith('en-pk')) score += 160;
+    if (lang === 'en-in' || lang.startsWith('en-in')) score += 145;
+    if (
+      name.includes('prabhat') ||
+      name.includes('neerja') ||
+      name.includes('ravi') ||
+      name.includes('heera') ||
+      name.includes('rishi') ||
+      name.includes('veena') ||
+      name.includes('india') ||
+      name.includes('pakistan')
+    ) {
+      score += 120;
+    }
+
+    // Neural / Online voices sound dramatically more expressive & human
+    if (name.includes('natural') || name.includes('neural') || name.includes('online')) {
+      score += 55;
+    }
+    if (name.includes('google')) score += 32;
+    if (name.includes('microsoft')) score += 26;
+
+    // Persona gender/tone preference among Desi voices
+    const isFemale =
+      name.includes('neerja') ||
+      name.includes('heera') ||
+      name.includes('veena') ||
+      name.includes('swara') ||
+      name.includes('sonia') ||
+      name.includes('aria') ||
+      name.includes('female');
+    const isMale =
+      name.includes('prabhat') ||
+      name.includes('ravi') ||
+      name.includes('rishi') ||
+      name.includes('madhur') ||
+      name.includes('asad') ||
+      name.includes('ryan') ||
+      name.includes('guy') ||
+      name.includes('daniel') ||
+      name.includes('male');
+
+    if (persona === 'parent' && isFemale) score += 24;
+    if ((persona === 'narrator' || persona === 'future_you') && isMale) score += 24;
+
+    // Avoid pure non-English scripts for English/Roman-Urdu lines unless nothing else exists
+    if (lang.startsWith('ur') || lang.startsWith('hi')) {
+      score -= 80;
+    }
+
+    return score;
+  }
+
+  public getActiveVoiceName(): string {
+    if (this.urduNeuralEnabled && this.manualVoiceIndex === -1) {
+      return 'Urdu Neural (Asad & Uzma)';
+    }
+    const v = this.selectVoiceForPersona('narrator');
+    if (!v) return 'Urdu Neural (Asad & Uzma)';
+    return v.name
+      .replace(/Microsoft\s+/i, '')
+      .replace(/\s+Online\s*\(Natural\)/i, '')
+      .replace(/\s*-\s*English\s*\(([^)]+)\)/i, ' ($1)')
+      .trim();
+  }
+
+  public cycleVoiceOverride(): string {
+    const ranked = this.getDesiRankedVoices();
+    if (this.urduNeuralEnabled && this.manualVoiceIndex === -1) {
+      if (ranked.length === 0) return 'Urdu Neural (Asad & Uzma)';
+      this.urduNeuralEnabled = false;
+      this.manualVoiceIndex = 0;
+      return this.getActiveVoiceName();
+    }
+    if (ranked.length === 0 || this.manualVoiceIndex >= ranked.length - 1) {
+      this.urduNeuralEnabled = true;
+      this.manualVoiceIndex = -1;
+      return 'Urdu Neural (Asad & Uzma)';
+    }
+    this.manualVoiceIndex += 1;
+    return this.getActiveVoiceName();
+  }
+
+  private resolveUrduClipId(cleanText: string, persona: VoicePersona): string | null {
+    const t = cleanText.toLowerCase();
+
+    // Welcome
+    if (t.includes('pak fan chal raha hai') || t.includes('welcome to age eighteen')) {
+      return 'welcome';
+    }
+
+    // Chaos events
+    if (t.includes('light chali gayi') || t.includes('wapda strikes') || t.includes('k-electric')) {
+      return 'chaos_loadShedding';
+    }
+    if (t.includes('light aa gayi') || t.includes('bijli wapis')) {
+      return 'chaos_powerRestored';
+    }
+    if (t.includes('ninety-nine') || t.includes('helicopter') || t.includes('regulator torr')) {
+      return 'chaos_fanOverclock';
+    }
+    if (t.includes('doodh patti') || t.includes('kadak') || t.includes('isi chai ke cup') || t.includes('tez patti')) {
+      return 'chaos_chaiSip';
+    }
+    if (t.includes('parallel') || t.includes('do parallel zindagiyan')) {
+      return 'chaos_parallelMode';
+    }
+    if (t.includes('age twenty-eight') || t.includes('twenty thirty-six') || t.includes('das saal pooray')) {
+      return 'chaos_endingUnlock';
+    }
+
+    // Artifact Hover Whispers
+    if (t.includes('shaadi rishtay line mein') || t.includes('neend aur jawani')) {
+      return 'hover_mbbs';
+    }
+    if (t.includes('fix their wi-fi') || t.includes('coding aur dollaron')) {
+      return 'hover_cs_remote';
+    }
+    if (t.includes('europe ka khwaab') || t.includes('germany free scholarship')) {
+      return 'hover_abroad';
+    }
+    if (t.includes('css officer ban') || t.includes('full underground')) {
+      return 'hover_css';
+    }
+    if (t.includes('mark zuckerberg of gulberg') || t.includes('seedha router pe')) {
+      return 'hover_startup';
+    }
+
+    // Roasts (Uzma & Asad Pakistani Urdu roasts!)
+    if (
+      t.includes('bilal') ||
+      t.includes('dawat') ||
+      t.includes('phuppo ne') ||
+      t.includes('panadol') ||
+      t.includes('kanal ka plot') ||
+      t.includes('anda paratha') ||
+      t.includes('chaudah million') ||
+      t.includes('rishta aunty') ||
+      t.includes('dark circles') ||
+      t.includes('lambi saans') ||
+      t.includes('toblerone') ||
+      t.includes('printer theek')
+    ) {
+      const idx = this.roastClipCursor % 8;
+      this.roastClipCursor += 1;
+      return `roast_${idx}`;
+    }
+
+    // Path Intros & Milestones
+    if (t.includes('mbbs') || t.includes('doctor') || t.includes('ward') || t.includes('house job') || t.includes('usmle') || t.includes('stethoscope')) {
+      return t.includes('age') || t.includes('ward') || t.includes('house') || t.includes('usmle')
+        ? 'mile_mbbs'
+        : 'intro_mbbs';
+    }
+    if (t.includes('leetcode') || t.includes('upwork') || t.includes('remote') || t.includes('dollar') || t.includes('coding') || t.includes('fast') || t.includes('gpu') || t.includes('dev')) {
+      return t.includes('client') || t.includes('ai') || t.includes('senior') || t.includes('burnout')
+        ? 'mile_cs_remote'
+        : 'intro_cs_remote';
+    }
+    if (t.includes('visa') || t.includes('passport') || t.includes('europe') || t.includes('germany') || t.includes('uk') || t.includes('snow') || t.includes('delivery')) {
+      return t.includes('snow') || t.includes('delivery') || t.includes('lonely') || t.includes('ammi')
+        ? 'mile_abroad'
+        : 'intro_abroad';
+    }
+    if (t.includes('css') || t.includes('dawn') || t.includes('commissioner') || t.includes('fountain pen') || t.includes('bureaucracy')) {
+      return t.includes('attempt') || t.includes('result') || t.includes('commissioner')
+        ? 'mile_css'
+        : 'intro_css';
+    }
+    if (t.includes('startup') || t.includes('founder') || t.includes('pitch') || t.includes('unicorn') || t.includes('mrr') || t.includes('runway') || t.includes('gulberg')) {
+      return t.includes('runway') || t.includes('investor') || t.includes('users') || t.includes('seed')
+        ? 'mile_startup'
+        : 'intro_startup';
+    }
+
+    // Fallback: if persona is parent (e.g. dilemma reaction), play a witty Pakistani Urdu parent clip
+    if (persona === 'parent') {
+      const idx = this.roastClipCursor % 8;
+      this.roastClipCursor += 1;
+      return `roast_${idx}`;
+    }
+
+    return null;
+  }
+
+  private async playUrduClip(clipId: string, token: number): Promise<boolean> {
+    const url = `/audio/urdu/${clipId}.mp3`;
+    try {
+      // Preferred path: decode into Web Audio so live FFT spectrum & ambient ducking work at studio quality
+      if (this.ctx && this.masterGain) {
+        if (this.ctx.state === 'suspended') {
+          await this.ctx.resume().catch(() => undefined);
+        }
+        if (this.speechToken !== token) return false;
+
+        let buffer = this.urduBufferCache.get(clipId);
+        if (!buffer) {
+          const resp = await fetch(url);
+          if (!resp.ok) return false;
+          const arr = await resp.arrayBuffer();
+          if (this.speechToken !== token) return false;
+          buffer = await this.ctx.decodeAudioData(arr);
+          this.urduBufferCache.set(clipId, buffer);
+        }
+
+        if (this.speechToken !== token) return false;
+
+        const source = this.ctx.createBufferSource();
+        source.buffer = buffer;
+
+        const voiceGain = this.ctx.createGain();
+        voiceGain.gain.setValueAtTime(1.18, this.ctx.currentTime);
+
+        source.connect(voiceGain);
+        voiceGain.connect(this.masterGain);
+
+        this.activeVoiceSource = source;
+        this.speakingActive = true;
+        this.speechStartTime = performance.now();
+        this.speechBurstEnergy = 1.0;
+        this.setDucking(true);
+
+        source.onended = () => {
+          if (this.activeVoiceSource === source) {
+            this.activeVoiceSource = null;
+          }
+          if (this.speechToken !== token) return;
+          this.speakingActive = false;
+          this.speechBurstEnergy = 0;
+          this.clearSpeechTimers();
+          this.setDucking(false);
+          this.clearSubtitleForToken(token);
+        };
+
+        source.start(0);
+        return true;
+      }
+
+      // Lightweight HTMLAudio fallback if AudioContext is unavailable
+      const audio = new Audio(url);
+      audio.volume = 1.0;
+      this.activeVoiceHtmlAudio = audio;
+      this.speakingActive = true;
+      this.speechStartTime = performance.now();
+      this.speechBurstEnergy = 1.0;
+
+      audio.onended = () => {
+        if (this.activeVoiceHtmlAudio === audio) {
+          this.activeVoiceHtmlAudio = null;
+        }
+        if (this.speechToken !== token) return;
+        this.speakingActive = false;
+        this.speechBurstEnergy = 0;
+        this.clearSubtitleForToken(token);
+      };
+      audio.onerror = () => {
+        if (this.activeVoiceHtmlAudio === audio) {
+          this.activeVoiceHtmlAudio = null;
+        }
+      };
+      await audio.play();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   private selectVoiceForPersona(persona: VoicePersona): SpeechSynthesisVoice | null {
     if (this.voices.length === 0) {
       this.refreshVoices();
     }
     if (this.voices.length === 0) return null;
 
+    if (this.manualVoiceIndex >= 0) {
+      const ranked = this.getDesiRankedVoices();
+      if (ranked.length > 0) {
+        return ranked[this.manualVoiceIndex % ranked.length];
+      }
+    }
+
     const profile = PERSONA_PROFILES[persona];
 
-    // 1. Direct match against persona-preferred natural/neural voices
+    // 1. Direct match against Desi-first persona-preferred names or lang tags
     for (const pref of profile.preferredNames) {
       const needle = pref.toLowerCase();
-      const match = this.voices.find((v) => v.name.toLowerCase().includes(needle));
+      const match = this.voices.find(
+        (v) => v.name.toLowerCase().includes(needle) || v.lang.toLowerCase().includes(needle)
+      );
       if (match) return match;
     }
 
-    // 2. Score all English voices by quality
+    // 2. Score all candidate voices with heavy Desi accent priority
     const englishVoices = this.voices.filter((v) => v.lang.toLowerCase().startsWith('en'));
     const pool = englishVoices.length > 0 ? englishVoices : this.voices;
 
@@ -845,33 +1163,7 @@ export class AudioEngine {
     let bestScore = -Infinity;
 
     for (const v of pool) {
-      let score = 0;
-      const name = v.name.toLowerCase();
-      const lang = v.lang.toLowerCase();
-
-      if (name.includes('natural') || name.includes('neural') || name.includes('online')) {
-        score += 50;
-      }
-      if (name.includes('google')) score += 32;
-      if (name.includes('microsoft')) score += 24;
-      if (name.includes('apple') || name.includes('samantha') || name.includes('daniel')) {
-        score += 22;
-      }
-      if (v.localService) score += 4;
-
-      if (persona === 'narrator' && (lang.includes('gb') || name.includes('male') || name.includes('guy'))) {
-        score += 12;
-      }
-      if (persona === 'parent' && (lang.includes('in') || lang.includes('pk') || name.includes('female'))) {
-        score += 14;
-      }
-      if (persona === 'future_you' && lang.includes('us')) {
-        score += 8;
-      }
-      if (persona === 'system' && (name.includes('aria') || name.includes('google us'))) {
-        score += 10;
-      }
-
+      const score = this.scoreDesiVoice(v, persona);
       if (score > bestScore) {
         bestScore = score;
         bestVoice = v;
@@ -917,8 +1209,8 @@ export class AudioEngine {
       'speechSynthesis' in window &&
       typeof SpeechSynthesisUtterance !== 'undefined';
 
-    if (!this.voiceEnabled || !speechSupported) {
-      // Keep subtitle readable briefly when muted or unsupported, then clear
+    if (!this.voiceEnabled) {
+      // Keep subtitle readable briefly when muted, then clear
       if (onSubtitle) {
         const readDuration = clamp(cleanText.length * 52, 2600, 7500);
         this.mutedSubtitleTimer = setTimeout(() => {
@@ -940,6 +1232,46 @@ export class AudioEngine {
     this.lastBoundaryTime = performance.now();
     this.setDucking(true);
 
+    // Priority 1: Studio Pakistani Urdu Neural Voice Clips (ur-PK Asad & Uzma)
+    const urduClipId = this.urduNeuralEnabled
+      ? this.resolveUrduClipId(cleanText, persona)
+      : null;
+
+    if (urduClipId) {
+      void this.playUrduClip(urduClipId, token).then((played) => {
+        if (!played && this.speechToken === token) {
+          if (speechSupported) {
+            this.speakWithBrowserTts(cleanText, persona, token);
+          } else {
+            this.speakingActive = false;
+            this.setDucking(false);
+            this.clearSubtitleForToken(token);
+          }
+        }
+      });
+      return;
+    }
+
+    if (!speechSupported) {
+      if (onSubtitle) {
+        const readDuration = clamp(cleanText.length * 52, 2600, 7500);
+        this.mutedSubtitleTimer = setTimeout(() => {
+          if (this.speechToken === token) {
+            this.clearSubtitleForToken(token);
+          }
+        }, readDuration);
+      }
+      return;
+    }
+
+    this.speakWithBrowserTts(cleanText, persona, token);
+  }
+
+  private speakWithBrowserTts(
+    cleanText: string,
+    persona: VoicePersona,
+    token: number
+  ): void {
     const startUtterance = (): void => {
       if (this.speechToken !== token) return;
       try {
@@ -1042,6 +1374,26 @@ export class AudioEngine {
 
   private cancelCurrentSpeechOnly(): void {
     this.clearSpeechTimers();
+    if (this.activeVoiceSource) {
+      try {
+        this.activeVoiceSource.onended = null;
+        this.activeVoiceSource.stop();
+        this.activeVoiceSource.disconnect();
+      } catch {
+        // Ignore already-stopped source
+      }
+      this.activeVoiceSource = null;
+    }
+    if (this.activeVoiceHtmlAudio) {
+      try {
+        this.activeVoiceHtmlAudio.onended = null;
+        this.activeVoiceHtmlAudio.pause();
+        this.activeVoiceHtmlAudio.currentTime = 0;
+      } catch {
+        // Ignore
+      }
+      this.activeVoiceHtmlAudio = null;
+    }
     try {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
